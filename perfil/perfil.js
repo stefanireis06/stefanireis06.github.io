@@ -10,7 +10,7 @@ const Perfil = (() => {
   const para64 = s => btoa(Array.from(new TextEncoder().encode(s), b => String.fromCharCode(b)).join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const de64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
   let codigo = limpo(le(L, QUEM)), trava = false, aviso = '';
-  let op = { junta: (a, b) => b, leva: d => d, resumo: () => '', oque: 'progresso', nota: '' };
+  let op = { junta: (a, b) => b, leva: d => d, resumo: () => '', oque: 'progresso', nota: '', adota: null };
   const ler = () => objeto(codigo ? le(L, gaveta(codigo)) : le(V, gaveta('')));
   const por = d => { if (trava) return; const t = JSON.stringify(d); codigo ? grava(L, gaveta(codigo), t) : grava(V, gaveta(''), t); };
   const recarrega = () => { trava = true; location.reload(); };
@@ -50,12 +50,13 @@ const Perfil = (() => {
     } else {
       dlg.innerHTML = `${X}<h2 id="pft">Você está como visitante</h2><p>Dá para usar tudo, mas o que você fizer some ao fechar a página. Com um código, seu ${op.oque} fica guardado.</p><form><label>Seu código<input id="pfc" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" required></label><p class="pfm" role="status"></p><button class="pf1" type="submit">Entrar</button></form><p class="pfn">É novo? Invente um, com 4 letras ou números no mínimo. Ele separa o seu ${op.oque} do de outras pessoas, mas não é uma senha.</p>${nota}`;
       let novo = ''; const i = $('#pfc'), b = $('.pf1'), m = $('.pfm'); i.oninput = () => { novo = ''; b.textContent = 'Entrar'; m.textContent = ''; };
-      $('form').onsubmit = e => {
+      $('form').onsubmit = async e => {
         e.preventDefault(); const c = limpo(i.value); if (c.length < 4) return void (m.textContent = 'Use pelo menos 4 letras ou números.');
         const tem = objeto(le(L, gaveta(c)));
         if (!tem && novo !== c) { novo = c; b.textContent = 'Criar ' + c; m.textContent = 'Esse código ainda não existe neste aparelho. Se você já usa em outro, traga pelo link de lá. Se é novo, é só criar.'; return; }
         // quem cria um código leva junto o que já fez como visitante
         if ((!tem && !grava(L, gaveta(c), JSON.stringify(ler() || {}))) || !grava(L, QUEM, c)) return void (m.textContent = 'Este navegador não deixou guardar. Saia da janela anônima e tente de novo.');
+        if (!tem && op.adota) { trava = true; b.disabled = true; try { await op.adota(c); } catch {} }
         try { sessionStorage.removeItem(gaveta('')); } catch {} navigator.storage?.persist?.().catch(() => {}); recarrega();
       };
     }
