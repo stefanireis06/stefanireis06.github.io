@@ -13,8 +13,8 @@ const slides = p => { const l = p.s.filter(x => x.o === undefined || x.o === (mq
 /* ---------- sizes: the frame takes the shape of the image in it ---------- */
 function mede() {
   const W = innerWidth, H = innerHeight, m = mq.matches;
-  if (m) { const CW = Math.min(W * .7333, 360), CH = Math.max(240, Math.min(CW * 1.7, H - 400)); G = { W, m, CW, CH, LW: Math.min(W * .88, 560), T: 72, GAP: 14, R: 22, AM: .4, FQ: 1.4, CR: 2.5, CS: 11 }; }
-  else { const CW = Math.max(480, Math.min(1180, W - 300, (H - 326) * 1.776)), CH = CW * .563; G = { W, m, CW, CH, LW: CW, T: 78, GAP: 44, R: 28, AM: 1, FQ: 1, CR: 8, CS: 34 }; }
+  if (m) { const CW = Math.min(W * .7333, 360), CH = Math.max(240, Math.min(CW * 1.7, H - 400)); G = { W, m, CW, CH, LW: Math.min(W * .88, 560), T: 72, GAP: 16, R: 24, AM: .4, FQ: 1.4, CR: 2.5, CS: 11 }; }
+  else { const CW = Math.max(480, Math.min(1180, W - 300, (H - 326) * 1.776)), CH = CW * .563; G = { W, m, CW, CH, LW: CW, T: 78, GAP: 44, R: 24, AM: 1, FQ: 1, CR: 8, CS: 34 }; }
   G.CY = G.T + G.CH / 2; G.SH = Math.max(H, G.T + G.CH + 60);
   G.dpr = Math.min(devicePixelRatio || 1, m ? 2 : 1.5);
   cv.style.height = G.SH + 'px'; cv.width = W * G.dpr; cv.height = G.SH * G.dpr;
@@ -135,7 +135,7 @@ cv.onpointerup = cv.onpointercancel = e => {
   const o = Math.round(d.p), v = gl ? pos - d.p + Math.max(-.4, Math.min(.4, vel * .15)) : -(e.clientX - d.x) / G.CW; alvo = Math.abs(v) > .18 ? o + Math.sign(v) : o; solta();
 };
 $('#ant').onclick = $('#ant2').onclick = () => anda(-1); $('#prox').onclick = $('#prox2').onclick = () => anda(1); $('#conta').onclick = () => passa();
-$('#sair').onclick = $('#fechaA').onclick = casa; $('#irAbout').onclick = () => vai('about');
+$('#sair').onclick = $('#fechaA').onclick = $('#fimA').onclick = casa; $('#irAbout').onclick = () => vai('about');
 let roda = 0; $('#projeto').addEventListener('wheel', e => { if (Math.abs(e.deltaX) < 24 || Math.abs(e.deltaX) < Math.abs(e.deltaY) * 1.5) return; e.preventDefault(); const t = performance.now(); if (t - roda > 650 && !st.mov) { roda = t; anda(Math.sign(e.deltaX)); } }, { passive: false });
 addEventListener('keydown', e => {
   if (e.key === 'Escape' && st.tela !== 'home') return casa(); if (st.tela !== 'projeto' || e.metaKey || e.ctrlKey || e.altKey) return;
