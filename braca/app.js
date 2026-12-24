@@ -10,12 +10,12 @@ const PAL = [['#14181A', '#FFFFFF', '#FF7A5C'], ['#E6E4DE', '#14181A', '#D4412A'
 // cada camada (o texto e cada elemento) guarda o próprio movimento e a pose em que as mãos a deixaram
 const pose = (w = .66, p = .5, i = 0) => { const d = (w * .64 + .16) / 2, y = p * .45 + .27, k = i ? Math.sign(i) * (Math.abs(i) * .78 + .12) * .18 : 0; return { w, p, i, L: [.5 - d, y + k], R: [.5 + d, y - k], um: false }; };
 const mv = (o = {}) => ({ mov: 'vivo', suav: 55, exag: 35, atra: 90, vel: 100, take: null, pose: pose(), ...o });
-const S = { v: 4, txt: 'o que cabe entre duas mãos', peq: '', ft: 'anybody', tam: innerWidth > innerHeight ? innerWidth < 1360 ? 44 : 56 : 92, fora: [], fmt: 0, fun: 'camera', pal: 0, n: 3, ali: 1, lay: .5, x: 0, y: 0, r: 0, c: 0, cor: null, esc: 16, sat: 72, t: mv(), b: { ...mv({ atra: 0, pose: pose(0, .5) }), x: 0, y: 0, s: 1, r: 0 }, els: [] };
+const S = { v: 4, txt: EN.on ? 'what fits between two hands' : 'o que cabe entre duas mãos', peq: '', ft: 'anybody', tam: innerWidth > innerHeight ? innerWidth < 1360 ? 44 : 56 : 92, fora: [], fmt: 0, fun: 'camera', pal: 0, n: 3, ali: 1, lay: .5, x: 0, y: 0, r: 0, c: 0, cor: null, esc: 16, sat: 72, t: mv(), b: { ...mv({ atra: 0, pose: pose(0, .5) }), x: 0, y: 0, s: 1, r: 0 }, els: [] };
 Perfil.configura({
   oque: 'pôster', resumo: d => d.txt ? 'Pôster: “' + String(d.txt).replace(/[<>&]/g, '') + '”.' : d.els ? 'Pôster sem frase.' : 'Nenhum pôster ainda.',
   // gesto gravado muito longo não cabe num link: vai o pôster sem ele
   leva: d => JSON.stringify(d).length < 24000 ? d : { ...d, t: { ...d.t, take: null }, b: { ...d.b, take: null }, els: d.els.map(e => ({ ...e, m: { ...e.m, take: null } })) },
-  junta: (a, b) => JSON.stringify(a) === JSON.stringify(b) || confirm('Já existe um pôster com esse código neste aparelho: “' + a.txt + '”. Trocar pelo do link?') ? b : a,
+  junta: (a, b) => JSON.stringify(a) === JSON.stringify(b) || confirm(EN.on ? 'There is already a poster with this code on this device: “' + a.txt + '”. Replace it with the one from the link?' : 'Já existe um pôster com esse código neste aparelho: “' + a.txt + '”. Trocar pelo do link?') ? b : a,
   adota: c => Fotos.adota(c),
   nota: 'As fotos ficam só neste navegador e não vão no link. Um gesto gravado muito longo também não cabe nele.'
 });
@@ -545,7 +545,7 @@ function sorteia(qual) {
   S.els = [...S.els.filter(e => e.k === 'foto' || e.k === 'texto'), ...(R1[qual] || um(R1))()]; S.x = S.y = S.r = 0; let p; do p = Math.floor(Math.random() * PAL.length); while (p === S.pal); S.pal = p; S.cor = null; if (!Mao.ligada && S.fun !== 'foto') S.fun = um(['cor', 'cor', 'cor', 'camera', 'parede']); const m = Math.min(6, palavras().length || 1); S.n = Math.max(1, Math.min(m, um([2, 3, 4, 5, 6]))); S.ali = um([0, 0, 0, 1, 2]); S.lay = um([0, 0, .5, 1]); S.tam = um([70, 85, 100, 100]); if (!S.fmt) S.fmt = 2; if (S.t.mov === 'vivo' && !Mao.ligada) S.t.pose = pose(en(.05, 1), en(.2, 1), Math.random() < .25 ? .8 : 0); geo(); ativa(null);
 }
 $('sorteia').onclick = () => sorteia();
-async function usarFonte(id) { if (!Letras.tem(id)) aviso('Carregando a fonte'); try { await Letras.abrir(id); if (id === 'climate-crisis') await Letras.abrir('roboto-flex'); } catch (e) { console.error(e); return aviso('Esta fonte não carregou. Confira a internet e escolha de novo.', 6000); } if ($('aviso').textContent.startsWith('Carregando')) aviso(''); }
+async function usarFonte(id) { if (!Letras.tem(id)) aviso('Carregando a fonte'); try { await Letras.abrir(id); if (id === 'climate-crisis') await Letras.abrir('roboto-flex'); } catch (e) { console.error(e); return aviso('Esta fonte não carregou. Confira a internet e escolha de novo.', 6000); } if ($('aviso').textContent.match(/^(Carregando|Loading)/)) aviso(''); }
 async function trocaFonte(id) { await usarFonte(id); if (Letras.tem(id)) { marca(); tx().ft = id; tudo(); salvar(); } }
 const abreFontes = () => S.els.forEach(e => e.k === 'texto' && !Letras.tem(e.ft) && Letras.abrir(e.ft).catch(() => {}));
 $('txt').onfocus = $('peq').onfocus = marca;
@@ -590,9 +590,9 @@ function novaCamada(k) {
   if (k === 'forma') { abre('elementos'); $('lib').firstElementChild.focus({ preventScroll: true }); return aviso('Escolha um desenho.', 3000); }
   if (k === 'foto') { destino = 'camada'; return $('foto').click(); }
   if (k === 'cor') { const n = S.els.filter(e => e.k === 'cor').length; return entra({ k: 'cor', x: n % 2 ? .78 : .22, c: n % 2 ? 0 : 1, m: mv({ atra: 0, pose: pose(.4, 1) }) }); }
-  if (!palavras().length) { marca(); S.txt = 'outra frase'; ativa(null); }
+  if (!palavras().length) { marca(); S.txt = EN.t('outra frase'); ativa(null); }
   else { // texto novo: experimenta os cantos e fica no que menos cobre a frase que já está lá
-    const e = { k: 'texto', txt: 'outra frase', ft: S.ft, tam: 34, fora: [], n: 2, ali: 0, lay: 1, x: 0, y: 0, r: 0, c: 0, fr: true, m: mv({ pose: pose(.5, .5) }) }, ja = Object.values(linhas).flatMap(t => t.ln), quer = [[1, 2], [1, 0], [0, 2], [0, 0], [.5, 2], [.5, 0]]; let bom = [1e9];
+    const e = { k: 'texto', txt: EN.t('outra frase'), ft: S.ft, tam: 34, fora: [], n: 2, ali: 0, lay: 1, x: 0, y: 0, r: 0, c: 0, fr: true, m: mv({ pose: pose(.5, .5) }) }, ja = Object.values(linhas).flatMap(t => t.ln), quer = [[1, 2], [1, 0], [0, 2], [0, 0], [.5, 2], [.5, 0]]; let bom = [1e9];
     for (const tam of [34, 26, 18]) for (const [lay, ali] of quer) { Object.assign(e, { tam, lay, ali }); texto([], e, 'teste', R.w, R.h, PAD, 28, molas, cores(), 0); const n = linhas.teste?.ln || []; let em = 0; for (const p of n) for (const q of ja) em += Math.max(0, Math.min(p[2], q[2]) - Math.max(p[0], q[0])) * Math.max(0, Math.min(p[3], q[3]) - Math.max(p[1], q[1])); const custo = em + (34 - tam) * 12; if (custo < bom[0]) bom = [custo, tam, lay, ali]; }
     delete linhas.teste; Object.assign(e, { tam: bom[1], lay: bom[2], ali: bom[3] }); entra(e);
   }

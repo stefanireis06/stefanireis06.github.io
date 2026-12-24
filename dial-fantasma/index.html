@@ -113,6 +113,8 @@ header a{color:inherit;text-decoration:none;min-height:44px;display:flex;align-i
 </style>
 <dialog class="folha" id="dRecado"><form id="fRecado"><h2 id="tRecado">Recado</h2><label for="msg">O que ela deve ler no ar?</label><textarea id="msg" maxlength="240" required placeholder="Para quem é, e o que você quer dizer"></textarea><div><button class="vai">Mandar para o ar</button><button type="button" class="fecha">Voltar</button></div></form></dialog>
 
+<script src="../en.js?v=1"></script>
+<script src="en.js?v=1"></script>
 <script>
 {
 const $=i=>document.getElementById(i), calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -193,7 +195,7 @@ const EST=[
 ],
  faixas:[T("1uaGSDFsLdReQgg8p7Obwh","Avril 14th","Aphex Twin",125),T("4pbzF8W8RnqlN5epqkI1Qf","Oxygène, Pt. 4","Jean-Michel Jarre",246),T("5Hf2h59YLInKlic7ooWZVd","Roygbiv","Boards of Canada",149),T("7ENnLfsIdZqaWtX4QevFto","Neon Lights","Kraftwerk",343),T("2J4lJMCuFCA0zlwFOjePD5","Dayvan Cowboy","Boards of Canada",300),T("3ZzhV6JIDKWvWR7wiKWD0C","La femme d'argent","Air",426)]}
 ];
-EST.forEach(e=>e.i=0);
+EST.forEach(e=>{e.i=0;if(EN.on)e.falas=EN.falas[e.id]});
 
 /* ---------- visor ---------- */
 const dizer=(t,s='',link)=>{$('linha').textContent=t;$('sub').textContent=s;if(link){const a=document.createElement('a');a.href=link;a.target='_blank';a.rel='noopener';a.textContent='Abrir o Spotify';$('sub').append(' ',a)}$('texto').scrollTop=0};
@@ -216,12 +218,12 @@ const chia=()=>{if(ganho)ganho.gain.setTargetAtTime(ligado?(1-sinal(perto()))*.1
 /* falas prontas são gravadas; recados usam a voz feminina em português do aparelho */
 let fonte=null;const fitas={};
 const gravada=async(e,i,v)=>{
-  if(!ac)throw 0;await ac.resume();const u=`voz/${e.id}-${i}.mp3`;
-  const b=fitas[u]??=await ac.decodeAudioData(await(await fetch(u)).arrayBuffer());
+  if(!ac)throw 0;await ac.resume();const u=`voz/${EN.on?'en/':''}${e.id}-${i}.mp3`;
+  const b=fitas[u]??=await ac.decodeAudioData(await fetch(u).then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)));
   if(v!==vez)return;
   await new Promise(ok=>{const n=ac.createBufferSource();n.buffer=b;n.connect(ac.destination);n.onended=ok;fonte=n;n.start();setTimeout(ok,b.duration*1000+1500)});fonte=null;
 };
-const mulher=()=>{const l=(self.speechSynthesis?.getVoices()??[]).filter(v=>/^pt/i.test(v.lang)),n=/luciana|francisca|thalita|maria|fernanda|let[ií]cia|leila|helo[ií]sa|google portugu[eê]s do brasil|joana|female|feminin/i;return l.find(v=>/br/i.test(v.lang)&&n.test(v.name))??l.find(v=>n.test(v.name))};
+const mulher=()=>{const l=(self.speechSynthesis?.getVoices()??[]).filter(v=>(EN.on?/^en/i:/^pt/i).test(v.lang)),n=/samantha|karen|moira|tessa|aria|jenny|zira|google us english|google uk english female|luciana|francisca|thalita|maria|fernanda|let[ií]cia|leila|helo[ií]sa|google portugu[eê]s do brasil|joana|female|feminin/i;return l.find(v=>/br|us/i.test(v.lang)&&n.test(v.name))??l.find(v=>n.test(v.name))};
 self.speechSynthesis?.getVoices();
 const viva=async(e,txt)=>{
   const m=mulher();
@@ -339,8 +341,8 @@ const RESP={
   piscina:['Atenção, senhores associados. Recado na cabine de som.','Repito só se pedirem com educação.'],
   satelite:['Transmissão recebida. Vem de baixo.','Confirmo recebimento. Li duas vezes. Faz tempo que ninguém escreve.']};
 const leitura=(e,m)=>{
-  if(/suic|me matar|me mato|morrer|tirar (a )?minha (pr[oó]pria )?vida|acabar com (a )?minha vida|sumir (do mundo|para sempre|pra sempre)|me machucar|me cortar|n[aã]o aguento mais|n[aã]o quero (mais )?(viver|existir)|kill myself|suicid|want to die|hurt myself/i.test(m))return'Vou parar a programação um instante, porque isso é mais importante. Sinto muito que esteja tão pesado. Você não precisa segurar isso sem ajuda. Fale agora com alguém em quem você confia, ou ligue para o CVV, no 188, a qualquer hora. Se houver perigo agora, ligue 192.';
-  const[a,b]=RESP[e.id];return`${a} ${/[.!?…]$/.test(m)?m:m+'.'} ${b}`};
+  if(/suic|me matar|me mato|morrer|tirar (a )?minha (pr[oó]pria )?vida|acabar com (a )?minha vida|sumir (do mundo|para sempre|pra sempre)|me machucar|me cortar|n[aã]o aguento mais|n[aã]o quero (mais )?(viver|existir)|kill myself|suicid|want to die|hurt myself/i.test(m))return EN.on?EN.cuidado:'Vou parar a programação um instante, porque isso é mais importante. Sinto muito que esteja tão pesado. Você não precisa segurar isso sem ajuda. Fale agora com alguém em quem você confia, ou ligue para o CVV, no 188, a qualquer hora. Se houver perigo agora, ligue 192.';
+  const[a,b]=(EN.on?EN.resp:RESP)[e.id];return`${a} ${/[.!?…]$/.test(m)?m:m+'.'} ${b}`};
 $('recado').onclick=()=>{$('tRecado').textContent=atual.segredo?'Recado para ela':'Recado para a '+atual.loc;$('dRecado').showModal()};
 document.querySelector('.fecha').onclick=()=>$('dRecado').close();
 $('fRecado').onsubmit=async ev=>{
@@ -669,7 +671,7 @@ const montaGlobo=()=>{
   im.onerror=()=>{globo=null;c.hidden=true;montaSatelite()};im.src='terra.png';
   const faz=(W,A,f)=>{const a=document.createElement('canvas');a.width=W;a.height=A;const y=a.getContext('2d');y.fillStyle='#000';y.fillRect(0,0,W,A);y.fillStyle='#fff';y.textBaseline='middle';f(y);return a};
   tex(1);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,true);
-  g.texImage2D(g.TEXTURE_2D,0,g.R8,g.RED,g.UNSIGNED_BYTE,faz(4096,128,y=>{y.font='900 104px Doto, ui-monospace, monospace';const s='107,5 FM  +  ALGUÉM AÍ EMBAIXO ESCUTA?  +  ';const l=y.measureText(s).width,n=Math.max(1,Math.round(4096/l));y.scale(4096/(l*n),1);for(let i=0;i<n;i++)y.fillText(s,i*l,68)}));
+  g.texImage2D(g.TEXTURE_2D,0,g.R8,g.RED,g.UNSIGNED_BYTE,faz(4096,128,y=>{y.font='900 104px Doto, ui-monospace, monospace';const s=EN.on?'107.5 FM  +  IS ANYONE DOWN THERE LISTENING?  +  ':'107,5 FM  +  ALGUÉM AÍ EMBAIXO ESCUTA?  +  ';const l=y.measureText(s).width,n=Math.max(1,Math.round(4096/l));y.scale(4096/(l*n),1);for(let i=0;i<n;i++)y.fillText(s,i*l,68)}));
   tex(2,g.CLAMP_TO_EDGE);g.texImage2D(g.TEXTURE_2D,0,g.R8,g.RED,g.UNSIGNED_BYTE,faz(12*48,48,y=>{y.font='bold 46px ui-monospace, Menlo, Consolas, monospace';y.textAlign='center';[...' .:-=+*x%#@'].forEach((l,i)=>y.fillText(l,i*48+24,26))}));
   g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);
   let w,h,k,o;const giro={y:0,v:0,x:-.3,solto:true};
