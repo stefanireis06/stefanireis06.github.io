@@ -638,6 +638,10 @@ async function filmar() {
   exportando = false; ant = 0; if (!$('sai').hidden) poeSai();
 }
 
+// quando há mais ajuste embaixo, o fim do painel se apaga em vez de cortar a linha no meio
+const temMais = () => { const m = $('miolo'); m.classList.toggle('mais', m.scrollHeight - m.scrollTop - m.clientHeight > 4); };
+$('miolo').addEventListener('scroll', temMais, { passive: true }); { const o = new ResizeObserver(temMais); o.observe($('miolo')); document.querySelectorAll('[data-aba]').forEach(d => o.observe(d)); }
+
 // ---------- começo ----------
 $('cod').innerHTML = Perfil.botao('cod'); { const a = Perfil.aviso; if (a) setTimeout(() => aviso(a, 6000), 600); }
 umaMao(false); monta(); camUi(); requestAnimationFrame(quadro); abreFontes(); voltaFotos();
