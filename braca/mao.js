@@ -15,7 +15,9 @@ const Mao = (() => {
   })().catch(e => { pronto = null; throw e; });
   function ler(pts, asp) {
     const q = pts.map(a => [1 - a.x, a.y]), m = i => q[i], c = [(m(0)[0] + m(5)[0] + m(17)[0]) / 3, (m(0)[1] + m(5)[1] + m(17)[1]) / 3];
-    return { c, g: Math.atan2((m(9)[0] - m(0)[0]) * asp, m(0)[1] - m(9)[1]) * 180 / Math.PI, t: Math.hypot((m(9)[0] - m(0)[0]) * asp, m(9)[1] - m(0)[1]) };
+    const t = Math.hypot((m(9)[0] - m(0)[0]) * asp, m(9)[1] - m(0)[1]); return { c, g: Math.atan2((m(9)[0] - m(0)[0]) * asp, m(0)[1] - m(9)[1]) * 180 / Math.PI, t,
+      // p = quanto o polegar está longe do indicador, em tamanhos de palma; pc = o ponto da pinça
+      p: Math.hypot((m(4)[0] - m(8)[0]) * asp, m(4)[1] - m(8)[1]) / (t || 1), pc: [(m(4)[0] + m(8)[0]) / 2, (m(4)[1] + m(8)[1]) / 2] };
   }
   async function ligar(video, aoVer) {
     if (!navigator.mediaDevices?.getUserMedia) throw Object.assign(Error('sem câmera'), { name: 'NotAllowedError' });
