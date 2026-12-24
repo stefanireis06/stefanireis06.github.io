@@ -19,15 +19,15 @@ Perfil.configura({
   adota: c => Fotos.adota(c),
   nota: 'As fotos ficam só neste navegador e não vão no link. Um gesto gravado muito longo também não cabe nele.'
 });
-let sel = null, prox = 2; // sel = camada que está nas mãos: null é o texto principal, -1 é o fundo, os outros números são S.els
+let guardado = false, sel = null, prox = 2; // sel = camada que está nas mãos: null é o texto principal, -1 é o fundo, os outros números são S.els
 try {
   const g = Perfil.ler();
   if (g && typeof g.txt === 'string' && Array.isArray(g.els) && g.t?.pose) {
     if (!g.v) { const { mov, suav, exag, atra, vel, take } = g; g.t = mv({ mov, suav, exag, atra, vel, take }); g.els = (g.els || []).map(({ ob, v, ...e }) => ({ ...e, m: mv({ suav, exag, atra: 0, pose: v ? pose(v.w, v.p, v.i) : pose(.7, .4) }) })); for (const k of ['mov', 'suav', 'exag', 'atra', 'vel', 'take']) delete g[k]; g.v = 2; }
     if (g.v < 3) { const inv = e => e.mi === 2; g.els = [...g.els.filter(e => !inv(e)), ...g.els.filter(inv).map(e => ({ ...e, fr: true }))]; g.v = 3; } // antes, quem invertia ficava sempre por cima
     // quem só tinha aberto a versão antiga guardou o exemplo dela sem mexer: esse troca pelo exemplo novo, o resto fica como está
-    const e0 = g.els?.[0], intacto = g.txt === S.txt && g.peq === 'duas mãos / uma frase / uma tomada' && g.ft === 'roboto-flex' && g.tam === 100 && !g.lay && !g.ali && !g.x && !g.y && !g.r && !g.c && !g.fmt && !g.pal && !g.cor && g.fun === 'camera' && !g.fora?.length && g.t?.mov === 'vivo' && g.b?.mov === 'vivo' && g.b.s === 1 && !g.b.x && !g.b.y && g.els?.length === 1 && e0.k === 'disco' && e0.x === .5 && e0.y === .5 && e0.s === 1 && !e0.r && e0.c === 1 && !e0.mi && e0.m?.mov === 'vivo';
-    if (!intacto) Object.assign(S, g); S.els = S.els.filter(e => e.m?.pose && (e.k === 'texto' ? typeof e.txt === 'string' && Array.isArray(e.fora) : /^(cor|foto)$/.test(e.k) || [...String(e.k)].length === 1 || [Formas.FORMAS, Formas.PADROES].some(o => Object.hasOwn(o, e.k)))); if (!S.b?.pose) S.b = { ...mv({ atra: 0, pose: pose(0, .5) }), x: 0, y: 0, s: 1, r: 0 }; prox = Math.max(1, ...S.els.map(e => e.id)) + 1;
+    const e0 = g.els?.[0], intacto = g.txt === S.txt && g.peq === 'duas mãos / uma frase / uma tomada' && g.ft === 'roboto-flex' && g.tam === 100 && !g.x && !g.y && !g.r && !g.c && !g.fmt && !g.pal && !g.cor && g.fun === 'camera' && !g.fora?.length && g.t?.mov === 'vivo' && g.b?.mov === 'vivo' && g.b.s === 1 && !g.b.x && !g.b.y && g.els?.length === 1 && e0.k === 'disco' && e0.x === .5 && e0.y === .5 && e0.s === 1 && !e0.r && e0.c === 1 && !e0.mi && e0.m?.mov === 'vivo';
+    if (!intacto) { Object.assign(S, g); guardado = true; } S.els = S.els.filter(e => e.m?.pose && (e.k === 'texto' ? typeof e.txt === 'string' && Array.isArray(e.fora) : /^(cor|foto)$/.test(e.k) || [...String(e.k)].length === 1 || [Formas.FORMAS, Formas.PADROES].some(o => Object.hasOwn(o, e.k)))); if (!S.b?.pose) S.b = { ...mv({ atra: 0, pose: pose(0, .5) }), x: 0, y: 0, s: 1, r: 0 }; prox = Math.max(1, ...S.els.map(e => e.id)) + 1;
   }
 } catch {}
 const cam = (id = sel) => id === -1 ? S.b : S.els.find(e => e.id === id)?.m || S.t, camadas = () => [null, ...S.els.map(e => e.id), -1], elSel = () => S.els.find(e => e.id === sel);
@@ -108,7 +108,7 @@ function umaMao(v) { if (V.um === v) return; V.um = v; armado = true; base = nul
 function acende(k) { if (ativo === k) return; ativo = k; document.querySelectorAll('[data-g]').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === k)); }
 function toca(nomes, laco) { if (Mao.ligada) return aviso('Com a câmera ligada, quem mexe é a sua mão.', 3000); if (cam().mov !== 'vivo') movePor('vivo'); fila = [...nomes]; volta = laco; proxima(performance.now()); }
 function proxima(n) {
-  if (!fila?.length) { if (volta) fila = seq(); else { fila = null; return; } }
+  if (!fila?.length) { if (volta) fila = Array.isArray(volta) ? [...volta] : seq(); else { fila = null; return; } }
   const k = fila.shift(), p = POSE[k]; ini = n; de = { L: [...alvo.L], R: [...alvo.R], r: alvo.r }; para = { L: p.L || [...alvo.L], R: p.R, r: p.r || 0, d: p.d || 1500 };
   acende({ neutro: '', giraz: 'girar' }[k] ?? k.replace(/\d/, '')); if (p.um && !V.um) alvo.R = [...alvo.R]; umaMao(!!p.um);
 }
@@ -540,7 +540,7 @@ $('gw').oninput = e => poePose({ w: e.target.value / 100 }); $('gp').oninput = e
 $('gg').oninput = e => { const T = txDe(sel), o = T || elSel(); if (!o || Formas.tipo(o.k) === 'padrao' && !T) return aviso('Esta camada não gira.', 2000); o.r = +e.target.value; controlesEl(); salvar(); };
 document.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => { const k = b.dataset.ir; aberto && !livre && aba === k ? fecha() : abre(k); }); $('fecha').onclick = fecha;
 document.querySelectorAll('#novo [data-n]').forEach(b => b.onclick = () => novaCamada(b.dataset.n));
-$('demo').onclick = () => toca(seq(), true);
+$('demo').onclick = () => { marca(); toca(seq(), true); };
 $('tira').onclick = () => { if (Mao.ligada) return; fila = null; acende(''); if (cam().mov !== 'vivo') movePor('vivo'); if (V.um) { alvo.R = [Math.max(.6, alvo.R[0]), alvo.R[1]]; alvo.L = [alvo.R[0] - .42, alvo.R[1]]; V.L = [...alvo.L]; } alvo.r = 0; umaMao(!V.um); };
 // ---------- camadas novas ----------
 // as fotos ficam guardadas no navegador dela, para não sumir quando a página recarrega
@@ -623,6 +623,6 @@ async function filmar() {
 // ---------- começo ----------
 $('cod').innerHTML = Perfil.botao('cod'); { const a = Perfil.aviso; if (a) setTimeout(() => aviso(a, 6000), 600); }
 umaMao(false); monta(); camUi(); requestAnimationFrame(quadro); abreFontes(); voltaFotos();
-usarFonte(S.ft).then(() => { tudo(); let q = ['0']; try { q = (sessionStorage.getItem('braca-cam') || '0').split('|'); } catch {} if (+q[0] && Date.now() - q[0] < 40000) { if (+q[1]) ativa(+q[1]); return ligarCam(true); } if (S.t.mov === 'vivo') { if (calmo) { alvo.L = [.25, .66]; alvo.R = [.75, .34]; } else toca(['diagonal', 'neutro', ...SEQ], true); } });
+usarFonte(S.ft).then(() => { tudo(); let q = ['0']; try { q = (sessionStorage.getItem('braca-cam') || '0').split('|'); } catch {} if (+q[0] && Date.now() - q[0] < 40000) { if (+q[1]) ativa(+q[1]); return ligarCam(true); } if (S.t.mov === 'vivo') { if (calmo) { alvo.L = [.25, .66]; alvo.R = [.75, .34]; } else if (!guardado) toca(['diagonal', 'neutro', ...SEQ.slice(0, 8)], SEQ.slice(0, 8)); } });
 if (location.hostname === 'localhost') window.__b = { S, V, alvo, Mao, svg, filmar, aoVer, molas, sorteia, adiciona, por, geo, movePor, ativa, cam, ciclo, I, novaCamada, entra, linhasDe: () => linhas, vid: video, get FI() { return FI; }, get R() { return R; }, get sel() { return sel; } };
 }
