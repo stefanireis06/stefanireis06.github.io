@@ -12,7 +12,7 @@ const pose = (w = .66, p = .5, i = 0) => { const d = (w * .64 + .16) / 2, y = p 
 const mv = (o = {}) => ({ mov: 'vivo', suav: 55, exag: 35, atra: 90, vel: 100, take: null, pose: pose(), ...o });
 const S = { v: 2, txt: 'o que cabe entre duas mãos', peq: 'duas mãos / uma frase / uma tomada', ft: 'roboto-flex', tam: 100, fora: [], fmt: 0, fun: 'camera', pal: 0, n: innerWidth > innerHeight ? 3 : 5, ali: 0, lay: 0, t: mv(), els: [{ id: 1, k: 'disco', x: .5, y: .5, s: 1, r: 0, c: 1, fr: false, mi: 0, m: mv({ atra: 0, pose: pose(.7, .4) }) }] };
 Perfil.configura({
-  oque: 'pôster', resumo: d => d.txt ? 'Pôster: “' + String(d.txt).replace(/[<>&]/g, '') + '”.' : 'Nenhum pôster ainda.',
+  oque: 'pôster', resumo: d => d.txt ? 'Pôster: “' + String(d.txt).replace(/[<>&]/g, '') + '”.' : d.els ? 'Pôster sem frase.' : 'Nenhum pôster ainda.',
   // gesto gravado muito longo não cabe num link: vai o pôster sem ele
   leva: d => JSON.stringify(d).length < 24000 ? d : { ...d, t: { ...d.t, take: null }, els: d.els.map(e => ({ ...e, m: { ...e.m, take: null } })) },
   junta: (a, b) => JSON.stringify(a) === JSON.stringify(b) || confirm('Já existe um pôster com esse código neste aparelho: “' + a.txt + '”. Trocar pelo do link?') ? b : a,
@@ -33,7 +33,7 @@ let guarda; const salvar = () => { clearTimeout(guarda); guarda = setTimeout(() 
 
 // ---------- desfazer ----------
 const pilha = [], semPose = (k, v) => k === 'pose' ? undefined : v;
-function marca() { const c = JSON.stringify(S, semPose); if (pilha.at(-1)?.c !== c) pilha.push({ c, f: JSON.stringify(S) }); if (pilha.length > 40) pilha.shift(); $('desfaz').disabled = false; }
+function marca() { if (!$('aviso').hidden && !$('aviso').lastElementChild.hidden) aviso(''); const c = JSON.stringify(S, semPose); if (pilha.at(-1)?.c !== c) pilha.push({ c, f: JSON.stringify(S) }); if (pilha.length > 40) pilha.shift(); $('desfaz').disabled = false; }
 function desfaz() { const f = pilha.pop(); if (f) { Object.assign(S, JSON.parse(f.f)); usarFonte(S.ft); ativa(elSel() ? sel : null); } $('desfaz').disabled = !pilha.length; }
 
 // ---------- palco: onde fica o pôster ----------
@@ -272,7 +272,7 @@ tela.addEventListener('wheel', e => { const el = noEl(); if (!el) return; e.prev
 addEventListener('keydown', e => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !/^(txt|peq)$/.test(e.target.id)) { e.preventDefault(); return desfaz(); }
   if (e.key === 'Escape') { if (!$('sai').hidden) return abreSai(false); if (sel) ativa(null); return; }
-  if (e.target !== tela) return; const el = noEl(); if (sel && /Delete|Backspace/.test(e.key)) return tirar();
+  if (e.target !== tela) return; const el = noEl(); if (/Delete|Backspace/.test(e.key)) return tirar();
   const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!k) return; e.preventDefault();
   if (el) { el.x += k[0] * .01; el.y += k[1] * .01; return salvar(); }
   if (camera()) return; fila = null; acende(''); if (cam().mov !== 'vivo') movePor('vivo'); const a = .03;
@@ -342,8 +342,10 @@ function frases() { const e = elSel(), t = !e ? 'texto' : Formas.tipo(e.k) === '
 const nomeDe = id => { const e = S.els.find(x => x.id === id); if (!e) return 'Texto'; const g = S.els.filter(x => x.k === e.k); return Formas.nome(e.k) + (g.length > 1 ? ' ' + (g.indexOf(e) + 1) : ''); };
 const rotulo = () => { $('grava').replaceChildren('Gravar gesto', Object.assign(document.createElement('span'), { textContent: nomeDe(sel) })); };
 function faixa() {
-  const f = $('faixa').lastElementChild, x = f.scrollLeft; f.replaceChildren(...camadas().map(id => { const b = document.createElement('button'), l = cam(id), [n, m, u] = ['span', 'small', 'i'].map(t => document.createElement(t)); b.className = 'c'; b.dataset.c = id || 0; b.setAttribute('aria-pressed', id === sel); n.textContent = nomeDe(id); m.textContent = l.mov === 'vivo' ? id === sel ? 'nas mãos' : 'parado' : MOV[l.mov].toLowerCase(); b.append(n, m, u); b.onclick = () => { ativa(id); f.querySelector('[aria-pressed=true]')?.focus({ preventScroll: true }); }; return b; }));
-  f.scrollLeft = x; const p = f.querySelector('[aria-pressed=true]'); if (p && (p.offsetLeft < f.scrollLeft || p.offsetLeft + p.offsetWidth > f.scrollLeft + f.clientWidth)) f.scrollLeft = p.offsetLeft - 24;
+  const f = $('faixa').lastElementChild, x = f.scrollLeft; f.replaceChildren(...camadas().map(id => { const b = document.createElement('button'), l = cam(id), [n, m, u] = ['span', 'small', 'i'].map(t => document.createElement(t)); b.className = 'c'; b.dataset.c = id || 0; b.setAttribute('aria-pressed', id === sel); n.textContent = nomeDe(id); m.textContent = l.mov === 'vivo' ? id === sel ? 'nas mãos' : 'parado' : MOV[l.mov].toLowerCase(); b.append(n, m, u); b.onclick = () => { ativa(id); f.querySelector('[aria-pressed=true]')?.focus({ preventScroll: true }); }; if (!id && !palavras().length) m.textContent = 'vazio'; if (id !== sel || (!id && !palavras().length)) return b;
+    // o x fica só na camada escolhida, para ninguém apagar sem querer ao trocar de camada
+    const g = document.createElement('span'), z = document.createElement('button'); g.className = 'ca'; z.className = 'x'; z.title = 'Remover ' + nomeDe(id); z.setAttribute('aria-label', z.title); z.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9"/></svg>'; z.onclick = tirar; g.append(b, z); return g; }));
+  f.scrollLeft = x; const p = f.querySelector('[aria-pressed=true]'); if (p && (p.offsetLeft < f.scrollLeft || p.offsetLeft + p.offsetWidth + 36 > f.scrollLeft + f.clientWidth)) f.scrollLeft = p.offsetLeft - 24;
 }
 function grupo(el, itens, on, faz, off = () => false) { el.replaceChildren(...itens.map(([k, n]) => { const b = document.createElement('button'); b.className = 'o'; b.textContent = n; b.disabled = off(k); b.setAttribute('aria-pressed', !!on(k)); b.onclick = () => { const i = [...el.children].indexOf(b); faz(k); el.children[i]?.focus({ preventScroll: true }); }; return b; })); }
 let aba = 'gestos';
@@ -367,7 +369,7 @@ function controlesEl() {
 }
 function muda(k, v) { const e = S.els.find(x => x.id === sel); if (!e) return; marca(); e[k] = v; controlesEl(); salvar(); }
 $('efr').onclick = () => muda('fr', !S.els.find(e => e.id === sel).fr); $('emi').onclick = () => muda('mi', ((S.els.find(e => e.id === sel).mi || 0) + 1) % 3);
-function tirar() { const n = nomeDe(sel); marca(); S.els = S.els.filter(e => e.id !== sel); ativa(null); aviso(n + ' saiu do pôster.', 4000, 'Desfazer', desfaz); }
+function tirar() { if (gravando) parar(); const n = nomeDe(sel); marca(); if (!sel) { S.txt = ''; S.fora = []; ativa(null); return aviso('A frase saiu. Para voltar, escreva na aba Texto.', 5000, 'Desfazer', desfaz); } S.els = S.els.filter(e => e.id !== sel); ativa(null); aviso(n + ' saiu do pôster.', 4000, 'Desfazer', desfaz); }
 $('ex').onclick = tirar;
 function adiciona(k) { marca(); const t = Formas.tipo(k), e = { id: prox++, k, x: t === 'padrao' ? .5 : .66, y: .5, s: t === 'padrao' ? 1 : t === 'forma' ? .85 : .9, r: 0, c: 1, fr: false, mi: 0, m: mv({ atra: 0 }) }; if (gravando) parar(); S.els.push(e); ativa(e.id); }
 // miniaturas: o próprio desenho, no meio do caminho entre fino e grosso
