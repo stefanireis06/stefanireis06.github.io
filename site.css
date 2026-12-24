@@ -103,7 +103,7 @@ img,video,canvas{display:block}
 @media(max-width:899px){
 :root{--gap:8px;--r:12px;--t:min(calc((100vw - 56px)/4),150px)}
 #home{padding:16px 16px calc(116px + var(--sb))}
-.grade{grid-template-columns:repeat(4,var(--t));grid-template-rows:repeat(9,var(--t))}
+.grade{grid-template-columns:repeat(4,var(--t));grid-template-rows:repeat(10,var(--t))}
 .nome{grid-column:1/span 3}.nome h1{font-size:24px}.nome p{font-size:14px}
 .vaga,.tile{grid-column:var(--cm)/span var(--w,var(--sm,1));grid-row:var(--lm)/span var(--sm,1)}.vaga{display:none}
 .vaga.b{display:grid;grid-column:3;grid-row:1;width:44px;height:44px;justify-self:end;background:none}
