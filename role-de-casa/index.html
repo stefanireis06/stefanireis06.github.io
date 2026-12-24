@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Rolê de Casa">
+  <meta name="theme-color" content="#101611">
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+  <link rel="preload" href="fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/app.css?v=16">
+  <title>Rolê de Casa</title>
+  <meta name="description" content="Treino em casa que parece rolê: corra na esteira ou pedale no rolo por cenários brasileiros em 3D.">
+</head>
+<body>
+  <canvas id="scene"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- Ícones (um conjunto só, traço 1.75) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="6" height="6" fill="rgba(239,232,214,0.06)" stroke="none"/>
+        <line x1="1" y1="0" x2="1" y2="6" stroke="rgba(239,232,214,0.32)" stroke-width="2"/>
+      </pattern>
+    </defs>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
+    <symbol id="i-cam" viewBox="0 0 24 24"><path d="M3 8.5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM16 10.5l5-3v9l-5-3"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-flower" viewBox="0 0 24 24"><circle cx="12" cy="6.6" r="3.4"/><circle cx="17.1" cy="10.3" r="3.4"/><circle cx="15.2" cy="16.4" r="3.4"/><circle cx="8.8" cy="16.4" r="3.4"/><circle cx="6.9" cy="10.3" r="3.4"/><circle cx="12" cy="12" r="2" class="core"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
+  </svg>
+
+  <!-- Montagem do treino -->
+  <section id="setup" class="screen">
+    <div class="sheet">
+      <header class="brand">
+        <h1>Rolê de Casa</h1>
+        <div class="seg" role="tablist" aria-label="Modo">
+          <button class="on" role="tab" data-mode="run" aria-selected="true">Corrida</button>
+          <button role="tab" data-mode="bike" aria-selected="false">Bike</button>
+        </div>
+      </header>
+
+      <div id="levelBar" class="level">
+        <span id="lvlNum" class="lvl-badge">1</span>
+        <span class="lvl-mid">
+          <span class="lvl-row"><span id="lvlLabel" class="label">Nível 1</span><span id="lvlXp" class="lvl-xp"></span></span>
+          <span class="lvl-track"><i id="lvlFill"></i></span>
+        </span>
+        <span id="lvlStreak" class="lvl-streak"></span>
+      </div>
+
+      <button id="weekCard" class="week">
+        <span class="week-num"><span id="weekKm">0</span><small>km</small></span>
+        <span class="week-txt"><span id="weekLabel" class="label">últimos 7 dias</span><span id="weekNote" class="week-note"></span></span>
+        <span class="week-go">Histórico</span>
+      </button>
+
+      <div id="planCard" class="plan" hidden>
+        <div class="plan-top">
+          <p id="planWhen" class="label"></p>
+          <div class="plan-nav">
+            <button id="planPrev" aria-label="Treino anterior"><svg><use href="#i-back"/></svg></button>
+            <button id="planNext" aria-label="Próximo treino"><svg class="flip"><use href="#i-back"/></svg></button>
+          </div>
+        </div>
+        <p id="planTitle" class="plan-title"></p>
+        <p id="planNote" class="plan-note"></p>
+        <div class="plan-actions">
+          <button id="planLoad" class="plan-load">Carregar treino</button>
+          <button id="speedsBtn" class="plan-ghost" aria-expanded="false" aria-controls="speeds">Ajustar velocidades</button>
+        </div>
+        <div id="speeds" class="speeds" hidden>
+          <p class="note">Suas velocidades de cada zona. Os treinos do plano usam estes valores.</p>
+          <div id="speedRows"></div>
+        </div>
+      </div>
+
+      <div class="block">
+        <p class="label">Cenário</p>
+        <div id="scenes" class="cards"></div>
+      </div>
+
+      <div class="block">
+        <p class="label"><label for="goal">Distância</label></p>
+        <div class="goal">
+          <input id="goal" type="text" inputmode="decimal" autocomplete="off">
+          <span class="unit">km</span>
+          <span id="lapInfo" class="aside"></span>
+        </div>
+        <div id="goalChips" class="chips"></div>
+        <div id="suggest" class="suggest" aria-live="polite"></div>
+      </div>
+
+      <div class="block">
+        <p class="label">Trechos</p>
+        <svg id="profileSetup" class="profile" viewBox="0 0 320 64" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <p id="segSummary" class="note"></p>
+        <div class="seg-head"><span></span><span>min</span><span>km/h</span><span>ritmo</span><span></span></div>
+        <div id="segments"></div>
+        <button id="addSeg" class="add">Adicionar trecho</button>
+      </div>
+
+      <div class="block row">
+        <label for="beep">Bipe na troca de trecho</label>
+        <input id="beep" type="checkbox" class="switch">
+      </div>
+
+      <p id="installHint" class="note center" hidden>
+        Para abrir em tela cheia, toque em Compartilhar e depois em Adicionar à Tela de Início.
+      </p>
+    </div>
+    <div class="dock">
+      <button id="start" class="primary">Começar</button>
+    </div>
+  </section>
+
+  <!-- Histórico e recordes -->
+  <section id="history" class="screen" hidden>
+    <div class="sheet">
+      <header class="brand">
+        <button id="histBack" class="back" aria-label="Voltar"><svg><use href="#i-back"/></svg></button>
+        <h1>Histórico</h1>
+        <div class="seg" role="tablist" aria-label="Modo do histórico">
+          <button role="tab" data-hmode="run">Corrida</button>
+          <button role="tab" data-hmode="bike">Bike</button>
+        </div>
+      </header>
+      <div class="block">
+        <p class="label">Recordes</p>
+        <div id="prGrid" class="pr-grid"></div>
+      </div>
+      <div class="block">
+        <p class="label">Treinos</p>
+        <div id="histList" class="hist-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <div id="countdown" class="countdown" hidden aria-live="assertive"></div>
+
+  <!-- Painel do treino -->
+  <section id="hud" hidden>
+    <div class="hud-top">
+      <div class="hero">
+        <span class="label">km/h</span>
+        <span id="hSpeed" class="hero-num">0,0</span>
+      </div>
+      <canvas id="minimap" width="160" height="160" aria-hidden="true"></canvas>
+      <dl class="stats">
+        <div><dt id="hPaceLabel">ritmo</dt><dd id="hPace">–:––</dd></div>
+        <div><dt>tempo</dt><dd id="hTime">0:00</dd></div>
+        <div><dt id="hGoal">de 5 km</dt><dd id="hDist">0,00</dd></div>
+      </dl>
+      <div class="track">
+        <svg id="profileHud" class="profile" viewBox="0 0 320 40" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <p id="hSeg" class="seg-line"></p>
+        <p id="hNext" class="seg-line next-line"></p>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" hidden role="status"></div>
+    <div id="hGame" class="game-pill" aria-live="off">
+      <svg class="flw"><use href="#i-flower"/></svg><b id="gCount">0</b><span id="gMult" class="mult" hidden></span>
+    </div>
+
+    <div class="hud-bottom">
+      <button id="cam" class="icon-btn" aria-label="Trocar câmera"><svg><use href="#i-cam"/></svg></button>
+      <button id="minus" class="round" aria-label="Diminuir velocidade"><svg><use href="#i-minus"/></svg></button>
+      <button id="pause" class="round mid" aria-label="Pausar"><svg><use href="#i-pause"/></svg></button>
+      <button id="plus" class="round" aria-label="Aumentar velocidade"><svg><use href="#i-plus"/></svg></button>
+      <button id="stop" class="icon-btn" aria-label="Encerrar treino"><svg><use href="#i-stop"/></svg></button>
+    </div>
+  </section>
+
+  <div id="confirm" class="modal" hidden>
+    <div class="card">
+      <p>Encerrar o treino agora?</p>
+      <div class="actions">
+        <button id="confirmNo" class="secondary">Continuar</button>
+        <button id="confirmYes" class="primary">Encerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="confirmDel" class="modal" hidden>
+    <div class="card">
+      <p>Apagar este treino do histórico?</p>
+      <p id="delWhat" class="note"></p>
+      <div class="actions">
+        <button id="delNo" class="secondary">Manter</button>
+        <button id="delYes" class="primary">Apagar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="summary" class="modal" hidden>
+    <div class="card">
+      <p class="label" id="sTitle">Treino concluído</p>
+      <p class="sum-hero"><span id="sDist"></span><small>km</small></p>
+      <div id="sGame" class="sgame">
+        <div id="sStars" class="stars"></div>
+        <p class="sxp"><b id="sXp"></b><span id="sFlw"></span></p>
+        <span class="lvl-track big"><i id="sFill"></i></span>
+        <p id="sLvl" class="note"></p>
+      </div>
+      <dl class="stats sum">
+        <div><dt>tempo</dt><dd id="sTime"></dd></div>
+        <div><dt id="sPaceLabel">ritmo médio</dt><dd id="sPace"></dd></div>
+        <div><dt id="sLapsLabel">voltas</dt><dd id="sLaps"></dd></div>
+      </dl>
+      <div id="sPR" class="pr-note" hidden></div>
+      <button id="again" class="primary">Voltar</button>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js?v=16"></script>
+</body>
+</html>

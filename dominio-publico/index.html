@@ -425,6 +425,8 @@ footer{padding:64px 22px 40px;border-top:1px solid var(--hair)}
 </footer>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="../en.js?v=1"></script>
+<script src="en.js?v=1"></script>
 <script>
 const L="literatura",M="música",A="artes visuais",Q="arquitetura & design",T="teatro & TV",I="internacional";
 const RAW=[
@@ -569,8 +571,8 @@ $("again").onclick=()=>{q.value="";q.focus();renderSugg()};
 $("share").onclick=async()=>{ if(!current) return; const p=current;
   const txt=!p.d?`A obra de ${p.n} ainda não é de todo mundo.`:p.free<=YEAR?`A obra de ${p.n} já é de todo mundo desde ${p.free}.`:`A obra de ${p.n} só vira de todo mundo em ${p.free}.`;
   const url=location.href.split("#")[0]+"#"+p.s;
-  try{ if(navigator.share){await navigator.share({title:"Já é de todo mundo?",text:txt+" E a do seu artista preferido?",url}); return} }catch(e){return}
-  try{await navigator.clipboard.writeText(txt+" E a do seu artista preferido? "+url); toast("Link copiado.")}catch(e){toast(url)} };
+  try{ if(navigator.share){await navigator.share({title:EN.t("Já é de todo mundo?"),text:EN.t(txt)+(EN.on?" What about your favourite artist?":" E a do seu artista preferido?"),url}); return} }catch(e){return}
+  try{await navigator.clipboard.writeText(EN.t(txt)+(EN.on?" What about your favourite artist? ":" E a do seu artista preferido? ")+url); toast("Link copiado.")}catch(e){toast(url)} };
 function toast(t){const e=$("toast"); e.textContent=t; e.classList.add("on"); setTimeout(()=>e.classList.remove("on"),2200)}
 $("calcY").addEventListener("input",e=>{const y=+e.target.value, o=$("calcOut");
   if(!y||y<1000||y>2100){o.textContent="";return} const f=y+71;

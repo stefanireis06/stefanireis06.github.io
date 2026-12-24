@@ -59,7 +59,7 @@ const acende = id => { const k = chave(id), l = S.luz[k]; S.luz[k] = { t: Date.n
 const vai = h => { location.hash === '#' + h ? desenha() : location.hash = h; };
 
 // ---------- peças
-const G = t => `--n:${Math.max(5, ...String(t).split(' ').map(p => p.length))}`, LARGO = matchMedia('(min-width:900px) and (min-height:600px) and (min-aspect-ratio:1/1), (min-width:640px) and (max-height:599px) and (min-aspect-ratio:3/2)');
+const G = t => `--n:${Math.max(5, ...String(EN.t(String(t))).split(' ').map(p => p.length))}`, LARGO = matchMedia('(min-width:900px) and (min-height:600px) and (min-aspect-ratio:1/1), (min-width:640px) and (max-height:599px) and (min-aspect-ratio:3/2)');
 const X = h => `<button class="x vidro" aria-label="Sair" data-vai="${h}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button>`;
 const NAV = on => (on === 'predio' || LARGO.matches ? Perfil.botao('cod') : '') + `<nav class="vidro" aria-label="Partes do app">${[['predio', 'Prédio'], ['sinais', 'Sinais'], ['alfabeto', 'Alfabeto']].map(([h, t]) => `<a href="#${h}" ${h === on ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
 const sombra = (c, h) => `<div class="sombra" style="height:${h};background:linear-gradient(${c}00,${c}E6 45%,${c} 78%)"></div>`;
@@ -192,7 +192,7 @@ function entender(v, id) {
   const outras = VIZ.flatMap(z => z.s).filter(x => x !== id).sort(() => Math.random() - .5).slice(0, 2), op = [id, ...outras].sort(() => Math.random() - .5);
     app.innerHTML = `<section class="tela larga" style="background:${v.c[0]}"><div class="cheio palco"><canvas id="mz" role="img" aria-label="Mão fazendo um sinal"></canvas></div><div class="topo">${X('predio')}</div><div class="pe"><h1 class="md" id="q" role="status" style="font-size:44px;margin-bottom:24px"><span style="opacity:.75">O que ${v.nome}</span><br>disse?</h1><div class="pil">${op.map(o => `<button class="vidro op" style="min-height:56px;padding:0 24px;border-radius:16px">${o}</button>`).join('')}</div></div></section>`;
     limpa = mao($('#mz'), [chave(id)]).para; cabe();
-    app.querySelectorAll('.op').forEach(b => b.onclick = () => { if (b.textContent === id) { $('#q').textContent = 'Isso.'; $('.pil').innerHTML = `<button class="bt am" data-vai="sinal-${chave(proximo(v))}">Agora um novo</button>`; $('.pil button').focus(); } else { $('#q').textContent = 'Olhe mais uma vez.'; b.disabled = true; b.style.opacity = .4; } });
+    app.querySelectorAll('.op').forEach(b => b.onclick = () => { if (EN.t(id) === b.textContent.trim() ) { $('#q').textContent = 'Isso.'; $('.pil').innerHTML = `<button class="bt am" data-vai="sinal-${chave(proximo(v))}">Agora um novo</button>`; $('.pil button').focus(); } else { $('#q').textContent = 'Olhe mais uma vez.'; b.disabled = true; b.style.opacity = .4; } });
 }
 
 // ---------- palco: a mãozinha fazendo o sinal ou a frase
