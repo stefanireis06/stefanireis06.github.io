@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Braça</title>
+<meta name="description" content="Um pôster em movimento que você desenha com as mãos: afaste, junte e incline para mudar a letra.">
+<meta property="og:title" content="Braça"><meta property="og:description" content="Um pôster em movimento que você desenha com as mãos: afaste, junte e incline para mudar a letra."><meta property="og:type" content="website">
+<meta name="theme-color" content="#111517"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Braça">
+<link rel="icon" href="icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icone-180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,300..600&display=swap">
+<style>
+/* Braça. Direção C: a câmera é a tela, a interface é texto. Letra: Roboto Flex. Cor: vem da luz na mão; coral só no gesto que está acontecendo. Raio 4. Espaço 8 16 24 32. */
+:root{color-scheme:dark;--pf-r:4px;--pf-b:#1B2124;--pf-c:#FF9478;--n:#111517;--t:#fff;--a:#A9B0B3;--c:#FF9478;--r:40px;--mov:200ms cubic-bezier(.22,1,.36,1)}
+@media(pointer:coarse){:root{--r:44px}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--n);color:var(--t);font:400 16px/1.35 "Roboto Flex",Helvetica,Arial,sans-serif;letter-spacing:-.01em;overflow:hidden}
+button,input,select{font:inherit;color:inherit;letter-spacing:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;text-align:left}
+p,h1{margin:0}[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--t);outline-offset:3px}
+.o{min-height:var(--r);color:var(--a);white-space:nowrap}.o[aria-pressed=true],.o.f{color:var(--t)}.o:disabled{opacity:.4;cursor:default}
+@media(hover:hover){.o:not(:disabled):hover{color:var(--t)}}
+.bt{height:52px;border-radius:4px;background:var(--t);color:var(--n);text-align:center;font-weight:500;width:100%}
+.w{display:inline;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em;text-decoration-color:rgba(255,255,255,.45);color:var(--t);line-height:inherit}
+.w[aria-pressed=true]{color:var(--c);text-decoration-color:var(--c)}
+.l{color:#8F979A;font-size:15px;line-height:20px;display:block}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fila{display:flex;gap:0 14px;overflow-x:auto;scrollbar-width:none}.fila::-webkit-scrollbar{display:none}.fila>*{flex:none}
+.r{display:grid;grid-template-columns:86px minmax(0,1fr) 56px;align-items:center;min-height:var(--r)}.r output{text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:var(--r);margin:0;background:linear-gradient(currentColor,currentColor) center/100% 1px no-repeat;border-radius:0;touch-action:pan-y}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:3px;height:22px;background:currentColor;border:0;border-radius:0}
+input[type=range]::-moz-range-thumb{width:3px;height:22px;background:currentColor;border:0;border-radius:0}
+.t{width:100%;height:var(--r);border:0;border-bottom:1px solid rgba(255,255,255,.4);border-radius:0;background:none;padding:0}
+select.t{-webkit-appearance:none;appearance:none;background:linear-gradient(45deg,transparent 50%,#fff 50%) right 7px center/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,#fff 50%) right 1px center/6px 6px no-repeat}select option{background:var(--n)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#tela{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+#guia{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:difference}
+#sombra{position:fixed;left:0;right:0;bottom:0;pointer-events:none;background:linear-gradient(rgba(17,21,23,0),var(--n) 28px)}
+header{position:fixed;left:32px;right:32px;top:8px;display:flex;align-items:center;gap:0 28px;pointer-events:none;font-variant-numeric:tabular-nums;text-shadow:0 0 12px rgba(0,0,0,.35)}
+header>*{pointer-events:auto}header h1{font-size:18px;font-weight:500;letter-spacing:-.02em;margin-right:auto}
+header .o{color:var(--t)}header .cod{width:44px;height:44px;margin:0 -12px;opacity:.75}header .cod:hover,header .cod:focus-visible{opacity:1}@media(max-width:400px){header{gap:0 14px!important}}
+#sai{position:fixed;right:24px;top:56px;width:264px;background:#1B2124;border-radius:4px;padding:8px 16px;z-index:5;box-shadow:0 12px 32px rgba(0,0,0,.4)}
+#sai .o{display:block;width:100%;color:var(--t)}#sai p{color:var(--a);font-size:14px;padding:4px 0 8px}
+#aviso{position:fixed;left:50%;transform:translateX(-50%);max-width:min(520px,calc(100vw - 32px));background:#1B2124;padding:10px 16px;border-radius:4px;z-index:4;width:max-content;display:flex;gap:16px;align-items:center}
+#aviso button{font-weight:500;color:var(--c);min-height:28px}
+#conta{position:fixed;inset:0;display:grid;place-items:center;font-size:min(50vh,50vw);font-weight:300;line-height:1;pointer-events:none;z-index:4}
+#solta{position:fixed;right:32px;bottom:32px;width:220px;z-index:3}
+@media(max-width:1279px){header{left:16px;right:16px;gap:0 20px}.lei{display:none}#solta{right:16px;bottom:16px}}
+</style>
+<canvas id="tela" tabindex="0" role="img" aria-label="Pôster. Arraste as mãos para mudar a letra, ou use os botões dos gestos."></canvas>
+<svg id="guia" aria-hidden="true"><g id="regua" stroke="#fff"><line stroke-width="1"></line><line stroke-width="9" stroke-dasharray="1 23"></line></g><circle r="5" fill="#fff"></circle><circle r="5" fill="#fff"></circle><path id="caixa" fill="none" stroke="#fff"></path></svg>
+<div id="sombra"></div>
+<video id="video" playsinline muted hidden></video>
+<header>
+  <h1>Braça</h1>
+  <span class="lei">Largura <span id="vw"></span></span><span class="lei">Peso <span id="vp"></span></span><span class="lei">Inclinação <span id="vi"></span></span>
+  <button class="o" id="desfaz" disabled>Desfazer</button>
+  <button class="o" id="esconde" aria-expanded="true" aria-controls="painel">Esconder</button>
+  <button class="o" id="exporta" aria-expanded="false" aria-controls="sai" style="font-weight:500">Exportar</button>
+  <span id="cod" style="display:contents"></span>
+</header>
+<div id="sai" hidden>
+  <button class="o" id="xvideo">Vídeo do loop</button>
+  <button class="o" id="xpng">Imagem (PNG)</button>
+  <button class="o" id="xsvg">Vetor (SVG)</button>
+  <p id="xnota"></p>
+</div>
+<p id="aviso" role="status" hidden><span></span><button hidden></button></p>
+<div id="conta" aria-hidden="true" hidden></div>
+<button class="bt" id="solta" hidden>Parar</button>
+<style>
+#painel{position:fixed;left:32px;right:32px;bottom:24px;display:grid;grid-template-columns:292px 232px 304px 176px minmax(0,1fr);gap:0 32px;align-items:start}
+@media(max-width:1439px){#painel{grid-template-columns:272px 196px 284px 156px minmax(0,1fr);gap:0 24px}[data-aba=gestos] .fila{gap:0 10px}}
+#abas{display:none}
+#linha[hidden]{display:none!important}
+#faixa{grid-column:1/-1;display:flex;align-items:center;gap:0 24px;margin-bottom:4px;min-width:0}#faixa .fila{gap:0 28px;min-width:0;flex:1}#faixa .l{flex:none}
+.c{position:relative;display:grid;align-content:center;text-align:left;min-height:48px;line-height:1.2;color:var(--a);white-space:nowrap;min-width:56px}.c span{font-size:17px;letter-spacing:-.02em}.c small{font-size:13px}.c i{position:absolute;left:0;right:0;bottom:1px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:0 50%}
+.c[aria-pressed=true]{color:#FF9B83}.c[aria-pressed=true] span{color:var(--t);font-weight:500}
+@media(hover:hover){.c:hover span{color:var(--t)}}
+#grava span{margin-left:8px;opacity:.6}
+#caixa{transition:opacity .25s}
+[data-aba]{align-self:stretch;display:flex;flex-direction:column}
+[data-aba=gestos] p{font-size:17.5px;line-height:1.38;letter-spacing:-.02em;font-weight:300;transition:color var(--mov)}
+[data-aba=gestos] p+p{margin-top:10px}
+#pe{margin-top:auto;padding-top:8px}
+#lib{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));margin:2px -5px 0}
+#lib button{height:38px;display:grid;place-items:center;color:var(--a);border-radius:4px}#lib svg{width:26px;height:26px;overflow:visible;fill:currentColor}
+@media(hover:hover){#lib button:hover{color:var(--t);background:rgba(255,255,255,.08)}}
+#pal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:4px}
+#pal button{height:34px;border-radius:4px;display:grid;grid-template-columns:3fr 1fr 1fr;overflow:hidden;border:1px solid rgba(255,255,255,.22)}#pal button[aria-pressed=true]{outline:2px solid #fff;outline-offset:1px}
+@media(min-width:1280px){#quem .o{min-height:28px}}
+#quem{flex-wrap:wrap;max-height:calc(var(--r)*2);overflow:hidden auto}
+#mov{grid-template-columns:1.22fr 1.3fr .9fr}
+#cores{display:flex;gap:4px}#cores button{width:32px;height:28px;border-radius:4px;border:1px solid rgba(255,255,255,.35)}#cores button[aria-pressed=true]{outline:2px solid #fff;outline-offset:1px}
+.sep{height:10px}
+@media(max-width:1279px){
+ #painel{left:0;right:0;bottom:0;padding:0 16px 16px;display:flex;flex-direction:column;align-items:stretch;height:min(376px,56dvh);max-width:560px;margin:auto}
+ #faixa{margin-bottom:2px;gap:0 18px;flex:none}#faixa .fila{gap:0 22px}
+ #abas{display:flex;justify-content:space-between;font-size:17px;letter-spacing:-.025em;flex:none}
+ [data-aba]{display:none;flex:1;overflow-y:auto;scrollbar-width:none}[data-aba].on{display:flex}
+ [data-aba=animacao]>div:first-child{display:none!important}
+ #pe{flex:none;margin:0}#lib{margin-top:4px}#lib button{height:42px}#pal{grid-template-columns:repeat(8,minmax(0,1fr))}
+ .fim{margin-top:4px}
+}
+@media(max-width:1279px) and (max-height:520px){#painel{height:236px;max-width:none;padding-bottom:8px}}
+</style>
+<section id="painel" aria-label="Ajustes">
+  <div id="faixa"><span class="l">Mexendo em</span><div class="fila" role="group" aria-label="Camada que está nas mãos"></div></div>
+  <div id="abas" role="group" aria-label="Partes"></div>
+  <div data-aba="gestos" class="on">
+    <p id="p1"></p>
+    <p id="p2"></p>
+    <div class="fila fim" style="justify-content:space-between;margin-top:auto"><button class="o f" id="bcam" aria-pressed="false">Ligar câmera</button><button class="o" id="tira">Só uma mão</button><button class="o" id="demo">Ver demo</button></div>
+    <div id="pe"><button class="bt" id="grava">Gravar gesto</button></div>
+  </div>
+  <div data-aba="texto">
+    <span class="l">Texto</span>
+    <input class="t" id="txt" aria-label="Frase do pôster" maxlength="90" autocomplete="off" style="font-size:18px">
+    <input class="t" id="peq" aria-label="Texto pequeno. Barra separa em colunas" maxlength="120" autocomplete="off" placeholder="Texto pequeno / em colunas">
+    <select class="t" id="fonte" aria-label="Fonte variável"></select>
+    <label class="r">Tamanho<input type="range" id="tam" min="25" max="180"><output></output></label>
+    <span class="l" style="margin-top:4px">Quem se mexe</span><div class="fila" id="quem"></div>
+  </div>
+  <div data-aba="elementos">
+    <div style="display:flex;justify-content:space-between"><span class="l">Elementos</span><button class="o f" id="sorteia" style="min-height:20px;line-height:20px;font-size:15px">Sortear composição</button></div>
+    <div id="lib" role="group" aria-label="Adicionar elemento"></div>
+    <div id="linha" style="display:flex;justify-content:space-between;align-items:center;margin-top:4px" hidden><span id="nome"></span><button class="o f" id="ex">Tirar</button></div>
+    <div id="sel" hidden>
+      <label class="r">Tamanho<input type="range" id="es" min="5" max="250"><output></output></label>
+      <label class="r" id="lgiro">Giro<input type="range" id="er" min="-180" max="180"><output></output></label>
+      <div class="fila" style="align-items:center;justify-content:space-between;gap:0 10px"><div id="cores"></div><button class="o" id="efr"></button><button class="o" id="emi"></button></div>
+    </div>
+    <p id="vazio" class="l" style="margin-top:4px">Toque num desenho para pôr no pôster. Cada um vira uma camada, com o movimento dele.</p>
+  </div>
+  <div data-aba="formato">
+    <span class="l">Formato</span><div class="g3" id="fmt"></div>
+    <span class="l" style="margin-top:6px">Fundo</span><div class="g2" id="fun"></div>
+    <div id="pal" role="group" aria-label="Paleta"></div>
+    <input type="file" id="foto" accept="image/*" hidden>
+  </div>
+  <div data-aba="animacao">
+    <div style="display:flex;justify-content:space-between;gap:12px"><span class="l">Animação</span><span class="l" id="qual" style="color:var(--t)"></span></div><div class="g3" id="mov"></div>
+    <label class="r">Suavidade<input type="range" id="suav" min="0" max="100"><output></output></label>
+    <label class="r">Cartoon<input type="range" id="exag" min="0" max="100"><output></output></label>
+    <label class="r">Atraso<input type="range" id="atra" min="0" max="300"><output></output></label>
+    <label class="r">Velocidade<input type="range" id="vel" min="30" max="200"><output></output></label>
+  </div>
+</section>
+<script src="../perfil/perfil.js" data-app="braca"></script>
+<script src="hb.js"></script>
+<script src="hbjs.js"></script>
+<script src="letras.js"></script>
+<script src="formas.js"></script>
+<script src="mao.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
