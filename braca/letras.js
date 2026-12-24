@@ -24,8 +24,8 @@ const Letras = (() => {
     return abertas[id] = { font, upem: face.upem, cache: new Map() };
   }
   // devolve { larg, y0, y1, gs: [{ d, p, x }] }, medidas em "em"; y para cima
-  function palavra(id, txt, w, p, i) {
-    const a = abertas[id], f = F(id); w = q(lim(w)); p = q(lim(p)); i = f.inc ? q(Math.max(0, i)) : 0;
+  function palavra(id, txt, w, p, i, fino) {
+    const a = abertas[id], f = F(id); const z = fino ? v => Math.round(v * 500) / 500 : q; w = z(lim(w)); p = z(lim(p)); i = f.inc ? z(Math.max(0, i)) : 0;
     const k = txt + '|' + (f.esp ? '' : w) + '|' + p + '|' + i; let r = a.cache.get(k);
     if (!r) {
       a.font.setVariations(f.ex(w, p, i)); const b = hb.createBuffer(); b.addText(txt); b.guessSegmentProperties(); hb.shape(a.font, b); const js = b.json(); b.destroy();
@@ -35,7 +35,7 @@ const Letras = (() => {
         for (let z = 0; z < n.length; z += 2) { const vx = +n[z] / a.upem, vy = +n[z + 1] / a.upem; if (vy < y0) y0 = vy; if (vy > y1) y1 = vy; if (vx < gx0) gx0 = vx; if (vx > gx1) gx1 = vx; }
         gs.push({ d, p: n.length ? new Path2D(d) : null, x: x + g.dx / a.upem, x0: gx0, x1: gx1 }); x += g.ax / a.upem;
       });
-      r = { larg: x, y0, y1, gs, u: 1 / a.upem }; if (a.cache.size > 5000) a.cache.clear(); a.cache.set(k, r);
+      r = { larg: x, y0, y1, gs, u: 1 / a.upem }; if (a.cache.size > 5000) a.cache.clear(); if (!fino) a.cache.set(k, r);
     }
     if (!f.esp) return r;
     const e = -.02 + .3 * w; return { ...r, larg: r.larg + e * (r.gs.length - 1), gs: r.gs.map((g, z) => ({ ...g, x: g.x + e * z })) };

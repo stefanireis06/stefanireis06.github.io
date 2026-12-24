@@ -72,14 +72,14 @@ input:disabled{opacity:.4;cursor:default}
 #ponta{stroke:var(--cor)}
 #duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}#duo label{padding:16px 16px 4px;display:grid;font-size:13px;line-height:16px}#duo svg{height:64px;width:100%;overflow:visible}
 #ajmov{display:grid}.curva{display:block;width:100%;height:56px;overflow:visible}.curva path{fill:none;stroke:var(--cor);stroke-width:3;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}.curva line{stroke:currentColor;stroke-width:1;vector-effect:non-scaling-stroke;opacity:.7}
-#centro{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:grid;justify-items:center;gap:12px}
+#centro{position:absolute;left:16px;right:16px;bottom:16px;width:max-content;max-width:calc(100% - 32px);margin:0 auto;display:grid;justify-items:center;gap:12px}
 #linhamov{display:grid;justify-items:center;min-height:52px}#linhamov>*{grid-area:1/1}
 #mov{display:flex;padding:4px;max-width:100%;overflow-x:auto;scrollbar-width:none}#mov .o{flex:none;background:none;border-radius:99px;padding:0 16px}#mov .o[aria-pressed=true]{background:#fff}
 #tempo{padding:0 24px;height:52px;display:grid;place-items:center;font-variant-numeric:tabular-nums}
-#ctrl{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px}
+#ctrl{display:grid;grid-template-columns:200px 76px 200px;align-items:center;gap:16px}
 #grava{width:76px;height:76px;border-radius:99px;display:grid;place-items:center;background:var(--vidro);box-shadow:inset 0 0 0 3px #fff}
 #grava i{width:56px;height:56px;border-radius:28px;background:#fff;transition:width .2s var(--ea),height .2s var(--ea),border-radius .2s var(--ea)}#grava:not([data-e=""]) i{width:28px;height:28px;border-radius:8px}
-#ctrl .lat{min-height:52px;padding:0 24px;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}#bl{justify-self:end}
+#ctrl .lat{width:100%;height:52px;padding:0 16px;background:rgba(38,30,26,.92);-webkit-backdrop-filter:none;backdrop-filter:none;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}#bl{justify-self:end}
 #ctrl .lat span{overflow:hidden;text-overflow:ellipsis}
 #aviso{position:absolute;left:50%;bottom:180px;transform:translateX(-50%);width:max-content;max-width:min(480px,calc(100% - 32px));padding:12px 24px;display:flex;gap:16px;align-items:center;z-index:4;background:var(--pf-b)}
 #aviso button{min-height:44px;margin:-12px 0;font-weight:600;white-space:nowrap}
@@ -100,7 +100,7 @@ input:disabled{opacity:.4;cursor:default}
 .c[aria-pressed=true]{background:var(--on,#fff);color:var(--onx,#161514)}
 .ca{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center}.x{width:44px;height:44px;display:grid;place-items:center}.x svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .arrasta .c,.arrasta .ca{transition:transform .2s var(--ea);cursor:grabbing}.arrasta .ca .c{transition:none}.arrasta .pego{transition:none!important;z-index:2}
-#gestos{gap:12px}.o{min-width:44px}#novo .o,#sel .g3 .o{padding:0 4px}
+#tali .o{padding:0 4px}#gestos{gap:12px}.o{min-width:44px}#novo .o,#sel .g3 .o{padding:0 4px}
 
 /* exportar */
 #sai{position:fixed;inset:0;z-index:6;background:var(--creme);padding:16px}
@@ -112,35 +112,38 @@ input:disabled{opacity:.4;cursor:default}
 #xnota{font-size:13px;line-height:20px;color:var(--claro);min-height:40px}#xfim{margin-top:auto;display:grid;gap:8px}#volta{min-height:48px;text-align:center}
 #xmov{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center;padding:12px 0 0}
 #folha{display:none}
-@media(min-width:1024px){.so-cel{display:none!important}}
+@media(min-width:720px) and (min-height:521px){.so-cel{display:none!important}}
 
-@media(max-width:1279px) and (min-width:1024px){#topo{left:16px;transform:none}#painel{top:84px}#aside{max-height:calc(100% - 252px)}#painel{max-height:calc(100% - 252px)}}
+#pe [aria-pressed=true]{background:var(--tinta);color:#fff}
+/* painel estreito, como o do artefato ao lado da conversa: mesmo desenho, com as leituras dentro de Movimento */
+@media(min-width:720px) and (max-width:1099px) and (min-height:521px){#menu .so-cel{display:grid!important}#aside{display:none!important}#topo{left:16px;top:76px;transform:none}#painel{top:136px;max-height:calc(100% - 304px)}}
+@media(max-width:1279px) and (min-width:1100px){#topo{left:16px;transform:none}#painel{top:84px}#aside{max-height:calc(100% - 252px)}#painel{max-height:calc(100% - 252px)}}
 @media(min-width:1280px) and (max-width:1359px){#painel,#aside{max-height:calc(100% - 252px)}#painel{top:16px;max-height:calc(100% - 184px)}}
-@media(min-width:1024px) and (max-height:760px){#moldura .curva,#duo svg{height:40px}#menu{gap:8px}#lado{top:16px;bottom:16px}.bola{width:48px;height:48px}#pe button{width:48px;height:48px}#aside .med:first-child{padding:12px 24px}}
+@media(min-width:720px) and (min-height:521px) and (max-height:760px){#moldura .curva,#duo svg{height:40px}#menu{gap:8px}#lado{top:16px;bottom:16px}.bola{width:48px;height:48px}#pe button{width:48px;height:48px}#aside .med:first-child{padding:12px 24px}}
 
 /* celular e tablet em pé: a folha clara embaixo, que se arrasta */
-@media not all and (min-width:1024px){
+@media not all and (min-width:720px) and (min-height:521px){
 .so-pc{display:none!important}
 body{background:var(--cafe)}#lado,#aside,#esconde{display:none!important}
 #moldura{left:0;top:0;right:0;bottom:auto;height:var(--ph,70vh);border-radius:0;overflow:visible;background:none}
 #palco{transform-origin:50% 0;overflow:hidden;will-change:transform}
 #acoes{left:12px;right:12px;top:max(12px,env(safe-area-inset-top))}#acoes>*{flex:none}#mini{margin-right:auto}
 #exporta{width:48px;padding:0;display:grid;place-items:center}#exporta svg{display:block}#exporta span{display:none}#acoes>button,#cod button{height:48px}
-#centro{left:12px;right:12px;transform:none;bottom:52px;justify-items:stretch;transition:opacity .15s}#bcam2{transition:opacity .15s}body.aberta #bcam2{opacity:0;pointer-events:none;visibility:hidden}body.aberta #centro{opacity:0;pointer-events:none;visibility:hidden}#linhamov{grid-template-columns:minmax(0,1fr)}#tempo{justify-self:center}
+#centro{left:12px;right:12px;width:auto;max-width:none;bottom:52px;justify-items:stretch;transition:opacity .15s}#bcam2{display:flex;align-items:center;gap:8px}#bcam2[aria-pressed=true]{background:#fff;color:var(--tinta)}body.aberta #bcam2 span{display:none}body.aberta #bcam2{padding:0 12px!important}body.aberta #cod{display:none!important}body.aberta #centro{opacity:0;pointer-events:none;visibility:hidden}#linhamov{grid-template-columns:minmax(0,1fr)}#tempo{justify-self:center}
 #aviso{bottom:120px;font-size:16px;width:max-content;padding:12px 16px}body.aberta #aviso{bottom:auto;top:72px}
 #folha{display:block;position:fixed;left:0;right:0;bottom:0;height:var(--fa,500px);background:var(--creme);color:var(--tinta);border-radius:40px 40px 0 0;z-index:3;will-change:transform;--on:#161514;--onx:#fff;--cel1:rgba(22,21,20,.07);--cel2:rgba(22,21,20,.14);--claro:#5E5A54;--cor:var(--corf)}
 #puxa{display:block;width:100%;height:28px;touch-action:none;cursor:grab}#puxa::after{content:"";display:block;width:44px;height:4px;border-radius:4px;background:#8D8A84;margin:auto}
 #menu{flex-direction:row;justify-content:space-between;gap:0;padding:0 16px;touch-action:none}#menu button{flex:1;color:inherit}.bola{width:52px;height:52px}
-#miolo{position:absolute;left:0;right:0;top:116px;bottom:calc(92px + env(safe-area-inset-bottom));overflow-y:auto;scrollbar-width:none;padding:0 16px 16px;overscroll-behavior:contain}#cab{display:none}
-#ctrl{position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--creme);color:var(--tinta);padding:0 24px calc(16px + env(safe-area-inset-bottom));gap:8px}
+#miolo{position:absolute;left:0;right:0;top:116px;bottom:calc(92px + env(safe-area-inset-bottom));overflow-y:auto;scrollbar-width:none;padding:0 16px 32px;overscroll-behavior:contain}#cab{display:none}
+#ctrl{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--creme);color:var(--tinta);padding:0 24px calc(16px + env(safe-area-inset-bottom));gap:8px}
 #grava{background:none;box-shadow:inset 0 0 0 3px var(--tinta)}#grava i{background:var(--tinta)}
-#ctrl .lat{flex-direction:column;gap:4px;padding:0;min-height:52px;min-width:72px;font-size:13px;line-height:16px;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:inherit;justify-self:start}#ctrl #bf{justify-self:end}
+#ctrl .lat{width:auto;height:auto;flex-direction:column;gap:4px;padding:0;min-height:52px;min-width:72px;font-size:13px;line-height:16px;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:inherit;justify-self:start}#ctrl #bf{justify-self:end}
 #sv{height:104px}#lib{grid-template-columns:repeat(6,minmax(0,1fr))}
 #topo{position:static;transform:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:inherit}#topo .o{border-radius:8px;background:var(--cel1)}#topo .o[aria-pressed=true]{background:var(--on)}
 #sai{padding:0;background:var(--cafe)}#sai>div{border-radius:0;padding:max(16px,env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}#xcol{grid-column:1;grid-row:2;padding:0;gap:12px}#xcol h2,#xmov{display:none}#xnota{min-height:0}#saidas .o{min-height:48px}
 }
 /* celular deitado: a folha vira coluna */
-@media (max-width:1023px) and (max-height:520px){
+@media (max-height:520px){
 #moldura{right:320px;height:100%}#folha{left:auto;width:320px;height:100%!important;transform:none!important;border-radius:24px 0 0 24px}#puxa{height:12px}#puxa::after{display:none}#menu button{font-size:0;gap:0}.bola{width:44px;height:44px}#miolo{top:64px;bottom:72px}
 #ctrl{left:auto;width:320px;padding:0 16px 8px}#grava{width:56px;height:56px}#grava i{width:40px;height:40px}#centro{bottom:12px}
 #sai>div{grid-template-columns:minmax(0,1fr) 304px;grid-template-rows:minmax(0,1fr)}#xcol{grid-column:2;grid-row:1;overflow-y:auto}
@@ -170,7 +173,7 @@ body{background:var(--cafe)}#lado,#aside,#esconde{display:none!important}
       <div id="noMov" class="vidro" style="padding:16px 16px 4px"></div>
     </aside>
     <div id="centro"><div id="linhamov"><div id="mov" class="vidro pil" role="group" aria-label="Animação"></div><p id="tempo" class="vidro pil" role="status" hidden></p></div><div id="noCtrl"></div></div>
-    <div id="acoes"><button id="mini" class="vidro red so-cel" data-desfaz disabled aria-label="Desfazer" style="width:48px"><svg width="24" height="24" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6L5 11l5 5M5 11h12a6 6 0 0 1 0 12h-6"/></svg></button><button id="bcam2" class="vidro pil so-cel" style="padding:0 16px"></button><button id="esconde" class="vidro pil"><span>Só a câmera</span><span aria-hidden="true">Mostrar painéis</span></button><button id="exporta" class="bt" aria-label="Exportar"><span>Exportar</span><svg width="24" height="24" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V5M9 10l5-5 5 5M6 15v8h16v-8"/></svg></button><span id="cod" style="display:contents"></span></div>
+    <div id="acoes"><button id="mini" class="vidro red so-cel" data-desfaz disabled aria-label="Desfazer" style="width:48px"><svg width="24" height="24" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6L5 11l5 5M5 11h12a6 6 0 0 1 0 12h-6"/></svg></button><button id="bcam2" class="vidro pil so-cel" style="padding:0 16px"><svg width="24" height="24" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M3 8h15v12H3zM18 13l7-4v10l-7-4"/></svg><span>Ligar câmera</span></button><button id="esconde" class="vidro pil"><span>Só a câmera</span><span aria-hidden="true">Mostrar painéis</span></button><button id="exporta" class="bt" aria-label="Exportar"><span>Exportar</span><svg width="24" height="24" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V5M9 10l5-5 5 5M6 15v8h16v-8"/></svg></button><span id="cod" style="display:contents"></span></div>
     <div id="aviso" class="vidro" role="status" hidden><span></span><button hidden></button></div>
     <div id="conta" aria-hidden="true" hidden></div>
   </div>
@@ -181,14 +184,15 @@ body{background:var(--cafe)}#lado,#aside,#esconde{display:none!important}
 <div id="ctrl">
   <button id="bl" class="lat vidro pil" data-ir="camadas" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4l10 5-10 5L4 9zM4 14l10 5 10-5M4 19l10 5 10-5"/></svg><span id="quemMao">Texto</span></button>
   <button id="grava" data-e="" aria-label="Gravar gesto" title="Gravar gesto"><i></i></button>
-  <button id="bcam" class="lat vidro pil so-pc" aria-pressed="false">Ligar câmera</button><button id="bf" class="lat so-cel" data-ir="formato" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h12v22H8z"/></svg><span id="fmtN"></span></button>
+  <button id="bcam" class="lat vidro pil so-pc" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M3 8h15v12H3zM18 13l7-4v10l-7-4"/></svg><span>Ligar câmera</span></button><button id="bf" class="lat so-cel" data-ir="formato" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h12v22H8z"/></svg><span id="fmtN"></span></button>
 </div>
 <div id="miolo">
   <div id="cab"><h2 id="titulo"></h2><button id="fecha" class="x" aria-label="Fechar painel"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9"/></svg></button></div>
   <div data-aba="texto">
     <div class="bloco"><label class="l" for="txt" id="qtx">Frase</label><input class="t" id="txt" placeholder="Escreva a frase" maxlength="90" autocomplete="off"></div>
     <div class="bloco"><span class="l">Fonte: <span id="nfonte"></span></span><div id="fonte" class="g g3" role="group" aria-label="Fonte variável"></div></div>
-    <div><label class="r" ><span>Tamanho</span><input type="range" id="tam" min="8" max="180"><output></output></label><label class="r so-cel giro"><span>Giro</span><input type="range" id="tgiro" min="-180" max="180"><output></output></label></div>
+    <div><label class="r" ><span>Tamanho</span><input type="range" id="tam" min="8" max="180"><output></output></label><label class="r so-cel giro"><span>Giro</span><input type="range" id="tgiro" min="-180" max="180"><output></output></label><label class="r"><span>Linhas</span><input type="range" id="tn" min="1" max="6"><output></output></label></div>
+    <div class="bloco"><span class="l">Alinhamento</span><div id="tali" class="g g3" role="group" aria-label="Alinhamento"><button class="o">Esquerda</button><button class="o">Meio</button><button class="o">Direita</button></div><button class="o" id="meio">Centralizar no pôster</button></div>
     <div class="bloco"><span class="l">Cor da letra</span><div id="tcores" class="cs"></div></div>
     <div class="bloco"><span class="l">Palavras que se mexem</span><div id="quem"></div></div>
     <div class="bloco"><label class="l" for="peq">Texto pequeno, com / entre as colunas</label><input class="t" id="peq" maxlength="120" autocomplete="off"></div>
@@ -220,7 +224,7 @@ body{background:var(--cafe)}#lado,#aside,#esconde{display:none!important}
   </div>
   <div data-aba="formato"><div id="noTopo2"></div></div>
   <div data-aba="movimento"><div id="noMov2"></div></div>
-  <div data-aba="gestos"><div id="gestos" class="g"><p id="p1"></p><p id="p2"></p><div class="g g2"><button class="o" id="demo">Demonstração</button><button class="o" id="tira">Só uma mão</button></div></div></div>
+  <div data-aba="gestos"><div id="gestos" class="g"><p id="p1"></p><p id="p2"></p><button class="o" id="demo">Demonstração</button></div></div>
 </div>
 <div id="ajmov"><span class="l" id="qual"></span><svg class="curva" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path id="cv"/><line id="cvl" y1="0" y2="40"/></svg><div><label class="r" ><span>Suavidade</span><input type="range" id="suav" min="0" max="100"><output></output></label><label class="r" ><span>Cartoon</span><input type="range" id="exag" min="0" max="100"><output></output></label><label class="r" ><span>Atraso</span><input type="range" id="atra" min="0" max="300"><output></output></label><label class="r" ><span>Velocidade</span><input type="range" id="vel" min="30" max="200"><output></output></label></div></div>
 
@@ -232,13 +236,13 @@ body{background:var(--cafe)}#lado,#aside,#esconde{display:none!important}
     <div id="saidas" class="g" role="group" aria-label="Tipo de arquivo"></div><p id="xnota"></p>
     <div id="xfim"><button class="bt" id="baixa"></button><button id="volta">Voltar a editar</button></div></div>
 </div></section>
-<script src="../perfil/perfil.js?v=6" data-app="braca"></script>
-<script src="hb.js?v=6"></script>
-<script src="hbjs.js?v=6"></script>
-<script src="letras.js?v=6"></script>
-<script src="amostras.js?v=6"></script>
-<script src="formas.js?v=6"></script>
-<script src="mao.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="../perfil/perfil.js?v=7" data-app="braca"></script>
+<script src="hb.js?v=7"></script>
+<script src="hbjs.js?v=7"></script>
+<script src="letras.js?v=7"></script>
+<script src="amostras.js?v=7"></script>
+<script src="formas.js?v=7"></script>
+<script src="mao.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>
