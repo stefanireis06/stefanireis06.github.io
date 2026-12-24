@@ -83,6 +83,8 @@ header .o{color:var(--t)}header .cod{width:44px;height:44px;margin:0 -12px;opaci
 .c{position:relative;display:grid;align-content:center;text-align:left;min-height:48px;line-height:1.2;color:var(--a);white-space:nowrap;min-width:56px}.c span{font-size:17px;letter-spacing:-.02em}.c small{font-size:13px}.c i{position:absolute;left:0;right:0;bottom:1px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:0 50%}
 .c[aria-pressed=true]{color:#FF9B83}.c[aria-pressed=true] span{color:var(--t);font-weight:500}
 @media(hover:hover){.c:hover span{color:var(--t)}}
+#faixa .fila{position:relative}.ca{display:flex;align-items:center}.x{width:36px;height:44px;display:grid;place-items:center;color:var(--a);margin-right:-10px}.x svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.5}
+@media(hover:hover){.x:hover{color:var(--t)}}
 #grava span{margin-left:8px;opacity:.6}
 #caixa{transition:opacity .25s}
 [data-aba]{align-self:stretch;display:flex;flex-direction:column}
@@ -121,7 +123,7 @@ header .o{color:var(--t)}header .cod{width:44px;height:44px;margin:0 -12px;opaci
   </div>
   <div data-aba="texto">
     <span class="l">Texto</span>
-    <input class="t" id="txt" aria-label="Frase do pôster" maxlength="90" autocomplete="off" style="font-size:18px">
+    <input class="t" id="txt" aria-label="Frase do pôster" placeholder="Escreva a frase" maxlength="90" autocomplete="off" style="font-size:18px">
     <input class="t" id="peq" aria-label="Texto pequeno. Barra separa em colunas" maxlength="120" autocomplete="off" placeholder="Texto pequeno / em colunas">
     <select class="t" id="fonte" aria-label="Fonte variável"></select>
     <label class="r">Tamanho<input type="range" id="tam" min="25" max="180"><output></output></label>
@@ -130,7 +132,7 @@ header .o{color:var(--t)}header .cod{width:44px;height:44px;margin:0 -12px;opaci
   <div data-aba="elementos">
     <div style="display:flex;justify-content:space-between"><span class="l">Elementos</span><button class="o f" id="sorteia" style="min-height:20px;line-height:20px;font-size:15px">Sortear composição</button></div>
     <div id="lib" role="group" aria-label="Adicionar elemento"></div>
-    <div id="linha" style="display:flex;justify-content:space-between;align-items:center;margin-top:4px" hidden><span id="nome"></span><button class="o f" id="ex">Tirar</button></div>
+    <div id="linha" style="display:flex;justify-content:space-between;align-items:center;margin-top:4px" hidden><span id="nome"></span><button class="o f" id="ex">Remover</button></div>
     <div id="sel" hidden>
       <label class="r">Tamanho<input type="range" id="es" min="5" max="250"><output></output></label>
       <label class="r" id="lgiro">Giro<input type="range" id="er" min="-180" max="180"><output></output></label>
