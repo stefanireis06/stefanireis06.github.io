@@ -10,7 +10,7 @@ const PAL = [['#14181A', '#FFFFFF', '#FF7A5C'], ['#E6E4DE', '#14181A', '#D4412A'
 // cada camada (o texto e cada elemento) guarda o próprio movimento e a pose em que as mãos a deixaram
 const pose = (w = .66, p = .5, i = 0) => { const d = (w * .64 + .16) / 2, y = p * .45 + .27, k = i ? Math.sign(i) * (Math.abs(i) * .78 + .12) * .18 : 0; return { w, p, i, L: [.5 - d, y + k], R: [.5 + d, y - k], um: false }; };
 const mv = (o = {}) => ({ mov: 'vivo', suav: 55, exag: 35, atra: 90, vel: 100, take: null, pose: pose(), ...o });
-const S = { v: 3, txt: 'o que cabe entre duas mãos', peq: '', ft: 'anybody', tam: innerWidth > innerHeight ? innerWidth < 1360 ? 44 : 56 : 92, fora: [], fmt: 0, fun: 'camera', pal: 0, n: 3, ali: 1, lay: .5, x: 0, y: 0, r: 0, c: 0, cor: null, esc: 16, sat: 72, t: mv(), b: { ...mv({ atra: 0, pose: pose(0, .5) }), x: 0, y: 0, s: 1, r: 0 }, els: [] };
+const S = { v: 4, txt: 'o que cabe entre duas mãos', peq: '', ft: 'anybody', tam: innerWidth > innerHeight ? innerWidth < 1360 ? 44 : 56 : 92, fora: [], fmt: 0, fun: 'camera', pal: 0, n: 3, ali: 1, lay: .5, x: 0, y: 0, r: 0, c: 0, cor: null, esc: 16, sat: 72, t: mv(), b: { ...mv({ atra: 0, pose: pose(0, .5) }), x: 0, y: 0, s: 1, r: 0 }, els: [] };
 Perfil.configura({
   oque: 'pôster', resumo: d => d.txt ? 'Pôster: “' + String(d.txt).replace(/[<>&]/g, '') + '”.' : d.els ? 'Pôster sem frase.' : 'Nenhum pôster ainda.',
   // gesto gravado muito longo não cabe num link: vai o pôster sem ele
@@ -25,10 +25,13 @@ try {
   if (g && typeof g.txt === 'string' && Array.isArray(g.els) && g.t?.pose) {
     if (!g.v) { const { mov, suav, exag, atra, vel, take } = g; g.t = mv({ mov, suav, exag, atra, vel, take }); g.els = (g.els || []).map(({ ob, v, ...e }) => ({ ...e, m: mv({ suav, exag, atra: 0, pose: v ? pose(v.w, v.p, v.i) : pose(.7, .4) }) })); for (const k of ['mov', 'suav', 'exag', 'atra', 'vel', 'take']) delete g[k]; g.v = 2; }
     if (g.v < 3) { const inv = e => e.mi === 2; g.els = [...g.els.filter(e => !inv(e)), ...g.els.filter(inv).map(e => ({ ...e, fr: true }))]; g.v = 3; } // antes, quem invertia ficava sempre por cima
-    // quem só tinha aberto a versão antiga guardou o exemplo dela sem mexer: esse troca pelo exemplo novo, o resto fica como está
-    const e0 = g.els?.[0], intacto = g.txt === S.txt && g.peq === 'duas mãos / uma frase / uma tomada' && g.ft === 'roboto-flex' && g.tam === 100 && !g.x && !g.y && !g.r && !g.c && !g.fmt && !g.pal && !g.cor && g.fun === 'camera' && !g.fora?.length && g.t?.mov === 'vivo' && g.b?.mov === 'vivo' && g.b.s === 1 && !g.b.x && !g.b.y && g.els?.length === 1 && e0.k === 'disco' && e0.x === .5 && e0.y === .5 && e0.s === 1 && !e0.r && e0.c === 1 && !e0.mi && e0.m?.mov === 'vivo';
-    const deOntem = g.txt === S.txt && !g.peq && g.ft === 'anybody' && [32, 84].includes(g.tam) && !g.x && !g.y && !g.r && !g.c && !g.fmt && !g.pal && !g.cor && g.fun === 'camera' && !g.fora?.length && !g.ali && g.lay === 1 && g.t?.mov === 'vivo' && g.els?.length === 1 && e0.k === 'disco' && e0.s < .75 && e0.x === .5 && !e0.r && e0.c === 1 && !e0.mi && e0.m?.mov === 'vivo';
-    if (!intacto && !deOntem) { Object.assign(S, g); guardado = true; } S.els = S.els.filter(e => e.m?.pose && (e.k === 'texto' ? typeof e.txt === 'string' && Array.isArray(e.fora) : /^(cor|foto)$/.test(e.k) || [...String(e.k)].length === 1 || [Formas.FORMAS, Formas.PADROES].some(o => Object.hasOwn(o, e.k)))); if (!S.b?.pose) S.b = { ...mv({ atra: 0, pose: pose(0, .5) }), x: 0, y: 0, s: 1, r: 0 }; prox = Math.max(1, ...S.els.map(e => e.id)) + 1;
+    // o círculo que vinha pronto sai de todo pôster antigo, uma vez só: forma, agora, só se a pessoa puser. Com a frase de exemplo, ela também volta para o meio
+    if (g.v < 4) {
+      const ex = g.txt === S.txt; g.els = g.els.filter(e => !(e.id === 1 && e.k === 'disco' && (ex || e.x === .5 && [.5, .54, .56].includes(e.y) && !e.r && e.c === 1 && !e.mi && e.m?.mov === 'vivo')));
+      if (ex) { for (const k of ['ali', 'lay', 'n', 'x', 'y', 'r', 'tam']) delete g[k]; if (g.peq === 'duas mãos / uma frase / uma tomada') { g.peq = ''; if (g.ft === 'roboto-flex') delete g.ft; } }
+      g.v = 4;
+    }
+    Object.assign(S, g); guardado = true; S.els = S.els.filter(e => e.m?.pose && (e.k === 'texto' ? typeof e.txt === 'string' && Array.isArray(e.fora) : /^(cor|foto)$/.test(e.k) || [...String(e.k)].length === 1 || [Formas.FORMAS, Formas.PADROES].some(o => Object.hasOwn(o, e.k)))); if (!S.b?.pose) S.b = { ...mv({ atra: 0, pose: pose(0, .5) }), x: 0, y: 0, s: 1, r: 0 }; prox = Math.max(1, ...S.els.map(e => e.id)) + 1;
   }
 } catch {}
 const cam = (id = sel) => id === -1 ? S.b : S.els.find(e => e.id === id)?.m || S.t, camadas = () => [null, ...S.els.map(e => e.id), -1], elSel = () => S.els.find(e => e.id === sel);
