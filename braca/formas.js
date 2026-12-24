@@ -33,7 +33,8 @@ const Formas = (() => {
     moldura: ['Moldura', (c, W, H, w, p) => { const M = Math.min(W, H), a = M * (.02 + .03 * w), t = M * (.002 + .07 * p); c.r(a, a, W - 2 * a, H - 2 * a); c.r(a + t, a + t, W - 2 * a - 2 * t, H - 2 * a - 2 * t); }],
     frase: ['Frase repetida', null]
   };
-  const tipo = k => FORMAS[k] ? 'forma' : PADROES[k] ? 'padrao' : 'sinal';
-  const nome = k => FORMAS[k]?.[0] || PADROES[k]?.[0] || SINAIS[k] || 'Letra ' + k;
+  const OUTROS = { texto: ['texto', 'Texto'], cor: ['bloco', 'Cor'], foto: ['bloco', 'Foto'] };
+  const tipo = k => OUTROS[k]?.[0] || (FORMAS[k] ? 'forma' : PADROES[k] ? 'padrao' : 'sinal');
+  const nome = k => OUTROS[k]?.[1] || FORMAS[k]?.[0] || PADROES[k]?.[0] || SINAIS[k] || 'Letra ' + k;
   return { FORMAS, SINAIS, PADROES, tipo, nome };
 })();
