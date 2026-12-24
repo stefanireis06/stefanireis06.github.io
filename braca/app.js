@@ -1,16 +1,16 @@
 {
 const $ = i => document.getElementById(i), lim = v => Math.max(0, Math.min(1, v)), suave = x => x * x * (3 - 2 * x), PI = Math.PI, mix = (a, b, k) => a + (b - a) * k, r3 = v => Math.round(v * 1000) / 1000;
-const calmo = matchMedia('(prefers-reduced-motion:reduce)').matches, largo = matchMedia('(min-width:1280px)');
+const calmo = matchMedia('(prefers-reduced-motion:reduce)').matches, largo = matchMedia('(min-width:1024px)');
 const FMT = [['Tela', 0], ['1:1', 1], ['4:5', .8], ['9:16', .5625], ['16:9', 16 / 9], ['A3', .7071]];
 const FUN = { camera: 'Câmera', cor: 'Cor', parede: 'Parede', foto: 'Foto sua' };
 const MOV = { vivo: 'Nas mãos', take: 'Meu gesto', quica: 'Quica', aperta: 'Aperta', desliza: 'Desliza', respira: 'Respira' };
 const DUR = { quica: 850, aperta: 1700, desliza: 2400, respira: 4600 };
 // paleta: fundo, letra, elementos
-const PAL = [['#14181A', '#FFFFFF', '#FF7A5C'], ['#E6E4DE', '#14181A', '#D4412A'], ['#A67B4C', '#17110D', '#F1E4CF'], ['#3A0F17', '#F2D8C9', '#E2593B'], ['#1F2B22', '#E4E6D3', '#C7A44A'], ['#1E2B45', '#E9ECEF', '#E0876A'], ['#C9CCCB', '#101314', '#2F49C8'], ['#B5261B', '#F4E9DA', '#120B0A']];
+const PAL = [['#14181A', '#FFFFFF', '#FF7A5C'], ['#E6E4DE', '#14181A', '#D4412A'], ['#A67B4C', '#17110D', '#F1E4CF'], ['#3A0F17', '#F2D8C9', '#E2593B'], ['#1F2B22', '#E4E6D3', '#C7A44A'], ['#1E2B45', '#E9ECEF', '#E0876A'], ['#C9CCCB', '#101314', '#2F49C8'], ['#B5261B', '#F4E9DA', '#120B0A'], ['#0F2E2B', '#F3EFE2', '#E8B04B'], ['#D9C2AD', '#241A14', '#7A1F2B'], ['#101820', '#DDE6EA', '#5FA8D3'], ['#4A2C3B', '#F7DDE1', '#F2A65A']];
 // cada camada (o texto e cada elemento) guarda o próprio movimento e a pose em que as mãos a deixaram
 const pose = (w = .66, p = .5, i = 0) => { const d = (w * .64 + .16) / 2, y = p * .45 + .27, k = i ? Math.sign(i) * (Math.abs(i) * .78 + .12) * .18 : 0; return { w, p, i, L: [.5 - d, y + k], R: [.5 + d, y - k], um: false }; };
 const mv = (o = {}) => ({ mov: 'vivo', suav: 55, exag: 35, atra: 90, vel: 100, take: null, pose: pose(), ...o });
-const S = { v: 3, txt: 'o que cabe entre duas mãos', peq: 'duas mãos / uma frase / uma tomada', ft: 'roboto-flex', tam: 100, fora: [], fmt: 0, fun: 'camera', pal: 0, n: innerWidth > innerHeight ? 3 : 5, ali: 0, lay: 0, x: 0, y: 0, r: 0, c: 0, t: mv(), b: { ...mv({ atra: 0, pose: pose(0, .5) }), x: 0, y: 0, s: 1, r: 0 }, els: [{ id: 1, k: 'disco', x: .5, y: .5, s: 1, r: 0, c: 1, fr: false, mi: 0, m: mv({ atra: 0, pose: pose(.7, .4) }) }] };
+const S = { v: 3, txt: 'o que cabe entre duas mãos', peq: '', ft: 'anybody', tam: innerWidth > innerHeight ? 32 : 84, fora: [], fmt: 0, fun: 'camera', pal: 0, n: 3, ali: 0, lay: 1, x: 0, y: 0, r: 0, c: 0, cor: null, esc: 16, sat: 72, t: mv(), b: { ...mv({ atra: 0, pose: pose(0, .5) }), x: 0, y: 0, s: 1, r: 0 }, els: [{ id: 1, k: 'disco', x: .5, y: innerWidth > innerHeight ? .56 : .5, s: innerWidth > innerHeight ? .42 : .74, r: 0, c: 1, fr: false, mi: 0, m: mv({ atra: 0, pose: pose(.36, .4) }) }] };
 Perfil.configura({
   oque: 'pôster', resumo: d => d.txt ? 'Pôster: “' + String(d.txt).replace(/[<>&]/g, '') + '”.' : d.els ? 'Pôster sem frase.' : 'Nenhum pôster ainda.',
   // gesto gravado muito longo não cabe num link: vai o pôster sem ele
@@ -32,26 +32,65 @@ const cam = (id = sel) => id === -1 ? S.b : S.els.find(e => e.id === id)?.m || S
 // textos: o principal mora em S, os outros em S.els, com os mesmos campos. txDe devolve o dono da frase, tx o que a aba Texto edita
 const txDe = id => id === null ? S : S.els.find(e => e.id === id && e.k === 'texto'), tx = () => txDe(sel) || S, palavrasDe = T => T.txt.trim().split(/\s+/).filter(Boolean), palavras = () => palavrasDe(S);
 for (const id of camadas()) { const l = cam(id); if (l.mov === 'take' && !l.take) l.mov = 'vivo'; }
-if (!FONTES.some(f => f.id === S.ft)) S.ft = 'roboto-flex';
+if (!FONTES.some(f => f.id === S.ft)) S.ft = 'roboto-flex'; if (!(Array.isArray(S.cor) && S.cor.length === 3 && S.cor.every(c => /^#[0-9a-f]{6}$/i.test(c)))) S.cor = null; if (!PAL[S.pal]) S.pal = 0;
+const pal = () => S.cor || PAL[S.pal];
 let guarda; const salvar = () => { clearTimeout(guarda); guarda = setTimeout(() => Perfil.por(S), 300); };
 
 // ---------- desfazer ----------
-const pilha = [], semPose = (k, v) => k === 'pose' ? undefined : v;
-function marca() { if (!$('aviso').hidden && !$('aviso').lastElementChild.hidden) aviso(''); const c = JSON.stringify(S, semPose); if (pilha.at(-1)?.c !== c) pilha.push({ c, f: JSON.stringify(S) }); if (pilha.length > 40) pilha.shift(); $('desfaz').disabled = false; }
-function desfaz() { const f = pilha.pop(); if (f) { Object.assign(S, JSON.parse(f.f)); usarFonte(S.ft); abreFontes(); ativa(sel === -1 || elSel() ? sel : null); } $('desfaz').disabled = !pilha.length; }
+const podeDesfazer = v => $('desfaz').disabled = $('mini').disabled = !v, pilha = [], semPose = (k, v) => k === 'pose' ? undefined : v;
+function marca() { if (!$('aviso').hidden && !$('aviso').lastElementChild.hidden) aviso(''); const c = JSON.stringify(S, semPose); if (pilha.at(-1)?.c !== c) pilha.push({ c, f: JSON.stringify(S) }); if (pilha.length > 40) pilha.shift(); podeDesfazer(true); }
+function desfaz() { const f = pilha.pop(); if (f) { Object.assign(S, JSON.parse(f.f)); usarFonte(S.ft); abreFontes(); ativa(sel === -1 || elSel() ? sel : null); } podeDesfazer(pilha.length); }
 
 // ---------- palco: onde fica o pôster ----------
-let W = 0, H = 0, SH = 0, R = { x: 0, y: 0, w: 1, h: 1 }, PAD = { t: 0, r: 0, b: 0, l: 0 }, DPR = 1, escondido = false;
-const tela = $('tela'), ctx = tela.getContext('2d', { alpha: false });
+let W = 1, H = 1, SH = 1, R = { x: 0, y: 0, w: 1, h: 1 }, PAD = { t: 0, r: 0, b: 0, l: 0 }, DPR = 1, livre = false, aberto = false, aba = 'texto';
+const tela = $('tela'), ctx = tela.getContext('2d', { alpha: false }), caixaPalco = $('palco');
+// a tela cheia vai por baixo dos painéis; os outros formatos ficam entre os botões de cima e os de baixo
 function geo() {
-  W = innerWidth; H = innerHeight; const ph = escondido ? 0 : $('painel').offsetHeight + (largo.matches ? 24 : 0), m = largo.matches ? 32 : 16; SH = Math.max(160, H - ph);
-  const a = { x: m, y: 56, w: W - 2 * m, h: SH - 56 - (escondido ? 24 : 12) }, z = FMT[S.fmt][1];
-  if (!z) { R = { x: 0, y: 0, w: W, h: SH }; PAD = { t: 64, r: m, b: escondido ? 28 : 30, l: m }; }
-  else { let w = Math.min(a.w, a.h * z), h = w / z; R = { x: a.x + (a.w - w) / 2, y: a.y + (a.h - h) / 2, w, h }; const p = Math.min(w, h) * .05; PAD = { t: p, r: p, b: p, l: p }; }
+  const cel = !largo.matches, baixinho = innerHeight <= 520; W = Math.max(1, caixaPalco.clientWidth); H = SH = Math.max(160, caixaPalco.clientHeight); const m = cel ? 16 : 32, topo = cel ? 76 : 84, pe = cel ? baixinho ? 76 : 128 : 172;
+  const a = { x: m, y: topo, w: W - 2 * m, h: Math.max(80, SH - topo - pe) }, z = FMT[S.fmt][1];
+  if (!z) { R = { x: 0, y: 0, w: W, h: SH }; PAD = { t: topo, r: m, b: cel ? pe : 32, l: m }; }
+  else { const w = Math.min(a.w, a.h * z), h = w / z, p = Math.min(w, h) * .05; R = { x: a.x + (a.w - w) / 2, y: a.y + (a.h - h) / 2, w, h }; PAD = { t: p, r: p, b: p, l: p }; }
   DPR = Math.min(2, devicePixelRatio || 1, Math.sqrt(3.2e6 / (W * H))); const cw = Math.round(W * DPR), ch = Math.round(H * DPR); if (tela.width !== cw || tela.height !== ch) { tela.width = cw; tela.height = ch; }
-  $('sombra').style.height = escondido ? 0 : ph + 28 + 'px'; $('guia').setAttribute('viewBox', `0 0 ${W} ${H}`); $('aviso').style.top = Math.max(64, SH - 70) + 'px';
+  $('guia').setAttribute('viewBox', `0 0 ${W} ${H}`);
 }
-new ResizeObserver(geo).observe($('painel')); addEventListener('resize', geo); largo.addEventListener('change', () => { tudo(); geo(); });
+// do dedo na janela para o ponto no palco, mesmo com ele encolhido em cima da folha
+const ponto = e => { const q = caixaPalco.getBoundingClientRect(), k = q.width / W || 1; return [(e.clientX - q.left) / k, (e.clientY - q.top) / k]; };
+
+// ---------- moldura no computador, folha no celular ----------
+// as mesmas peças mudam de casa conforme a largura
+function monta() {
+  const pc = largo.matches, poe = (el, onde) => $(onde).append($(el));
+  poe('menu', pc ? 'noMenu' : 'noMenu2'); poe('topo', pc ? 'noTopo' : 'noTopo2'); poe('ajmov', pc ? 'noMov' : 'noMov2'); poe('miolo', pc ? 'painel' : 'noMiolo2');
+  if (pc) { poe('ctrl', 'noCtrl'); if (['movimento', 'formato'].includes(aba)) aba = 'texto'; } else document.body.append($('ctrl'));
+  const mv2 = document.querySelector('[data-aba=movimento]'), gs = document.querySelector('[data-aba=gestos]'); (pc ? gs : mv2).append($('gestos'));
+  Folha.mede(); mostra(); geo(); tudo();
+}
+function mostra() {
+  const pc = largo.matches; if (pc) { $('painel').hidden = !aberto || livre; $('aside').hidden = livre; $('mov').parentNode.style.visibility = livre && !gravando ? 'hidden' : ''; } else Folha.vai(aberto);
+  document.body.classList.toggle('aberta', aberto && !pc); $('puxa').setAttribute('aria-expanded', aberto); $('puxa').setAttribute('aria-label', aberto ? 'Fechar ajustes' : 'Abrir ajustes');
+  [...$('esconde').children].forEach((t, i) => t.toggleAttribute('aria-hidden', false) || t.setAttribute('aria-hidden', !!i !== livre));
+  document.querySelectorAll('[data-ir]').forEach(b => b.setAttribute('aria-pressed', aberto && !livre && b.dataset.ir === aba));
+}
+function abre(k) { aba = k; aberto = true; livre = false; $('miolo').scrollTop = $('painel').scrollTop = 0; mostra(); tudo(); }
+function fecha() { aberto = false; mostra(); }
+// a folha é um objeto: segue o dedo, e quando a pessoa solta a mola termina de onde estava
+const Folha = (() => {
+  const K = 260, C = 32; let ab = 500, fe = 216, y = 0, vy = 0, alvoY = 0, roda = 0, d = null; const el = $('folha');
+  const pinta = () => { const vao = ab - fe, q = vao ? 1 - y / vao : 0, sc = Math.max(.2, (innerHeight - ab - 24) / Math.max(1, caixaPalco.clientHeight)); el.style.transform = `translateY(${y}px)`; const k = mix(1, Math.min(1, sc), Math.max(0, q)); caixaPalco.style.transform = q > .001 ? `translateY(${12 * q}px) scale(${k})` : ''; caixaPalco.style.borderRadius = q > .001 ? 24 / k * Math.min(1, q * 3) + 'px' : ''; };
+  const passo = n => { const dt = Math.min(.05, (n - roda) / 1000); roda = n; for (let i = 0; i < 4; i++) { vy += ((alvoY - y) * K - vy * C) * dt / 4; y += vy * dt / 4; } if (Math.abs(alvoY - y) < .4 && Math.abs(vy) < 8) { y = alvoY; vy = 0; roda = 0; return pinta(); } pinta(); requestAnimationFrame(passo); };
+  const corre = () => { if (calmo) { y = alvoY; vy = 0; return pinta(); } if (!roda) { roda = performance.now(); requestAnimationFrame(passo); } };
+  const pega = $('puxa');
+  for (const b of [pega, $('menu')]) {
+    b.addEventListener('pointerdown', e => { if (largo.matches || innerHeight <= 520) return; d = { id: e.pointerId, y0: e.clientY, s0: y, y: e.clientY, t: performance.now(), v: 0, foi: false }; });
+    b.addEventListener('click', e => { if (Folha.puxou) { e.stopPropagation(); e.preventDefault(); } }, true);
+  }
+  addEventListener('pointermove', e => { if (!d || e.pointerId !== d.id) return; const n = performance.now(), dy = e.clientY - d.y0; if (!d.foi) { if (Math.abs(dy) < 8) return; d.foi = true; Folha.puxou = true; } d.v = mix(d.v, (e.clientY - d.y) / Math.max(1, n - d.t) * 1000, .5); d.y = e.clientY; d.t = n; roda = 0; vy = 0; y = Math.max(0, Math.min(ab - fe, d.s0 + dy)); alvoY = y; pinta(); });
+  const larga2 = e => { if (!d || e.pointerId !== d.id) return; const q = d; d = null; if (!q.foi) return; vy = q.v; aberto = Math.abs(q.v) > 400 ? q.v < 0 : y < (ab - fe) / 2; mostra(); setTimeout(() => Folha.puxou = false, 50); }; addEventListener('pointerup', larga2); addEventListener('pointercancel', larga2);
+  pega.onclick = () => { aberto = !aberto; mostra(); };
+  return { puxou: false, vai(v) { if (innerHeight <= 520) { el.style.transform = caixaPalco.style.transform = caixaPalco.style.borderRadius = ''; return; } alvoY = v ? 0 : ab - fe; corre(); },
+    mede() { const st = document.documentElement.style; if (largo.matches) { caixaPalco.style.transform = caixaPalco.style.borderRadius = ''; return; } fe = 116 + $('ctrl').offsetHeight; ab = Math.round(Math.min(540, innerHeight * .64)); st.setProperty('--fa', ab + 'px'); st.setProperty('--ph', innerHeight - fe + 40 + 'px'); roda = 0; vy = 0; y = alvoY = aberto ? 0 : ab - fe; if (innerHeight > 520) pinta(); } };
+})();
+new ResizeObserver(geo).observe(caixaPalco); addEventListener('resize', () => { Folha.mede(); geo(); }); largo.addEventListener('change', monta);
 
 // ---------- mãos ----------
 // L e R em 0 a 1 do palco. um = só uma mão em cena, r = giro do pulso.
@@ -63,7 +102,7 @@ const TOCA = { afastar: ['juntar', 'afastar'], juntar: ['afastar', 'juntar'], di
 const V = { L: [...S.t.pose.L], R: [...S.t.pose.R], r: 0, um: false, some: 0 }, alvo = { L: [...V.L], R: [...V.R], r: 0 };
 let fila = null, volta = false, ini = 0, de = null, para = null, ativo = '', base = null, armado = true, fixo = medir(V.L, V.R), hist = [];
 function medir(L, D) { const d = (L[1] - D[1]) / .36; return { w: lim((D[0] - L[0] - .16) / .64), p: lim(((L[1] + D[1]) / 2 - .27) / .45), i: Math.sign(d) * lim((Math.abs(d) - .12) / .78) }; }
-function umaMao(v) { if (V.um === v) return; V.um = v; armado = true; base = null; $('tira').textContent = v ? 'Duas mãos' : 'Só uma mão'; $('p1').style.color = v ? '#8F979A' : '#E4E7E8'; $('p2').style.color = v ? '#E4E7E8' : '#8F979A'; }
+function umaMao(v) { if (V.um === v) return; V.um = v; armado = true; base = null; $('tira').textContent = v ? 'Usar duas mãos' : 'Só uma mão'; }
 function acende(k) { if (ativo === k) return; ativo = k; document.querySelectorAll('[data-g]').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === k)); }
 function toca(nomes, laco) { if (Mao.ligada) return aviso('Com a câmera ligada, quem mexe é a sua mão.', 3000); if (cam().mov !== 'vivo') movePor('vivo'); fila = [...nomes]; volta = laco; proxima(performance.now()); }
 function proxima(n) {
@@ -133,7 +172,7 @@ class Molas {
 
 // ---------- cena: a lista do que vai no pôster, igual para tela, vídeo e SVG ----------
 const luz = c => { const v = [1, 3, 5].map(j => parseInt(c.slice(j, j + 2), 16)); return v[0] * .3 + v[1] * .59 + v[2] * .11; }, claro = c => luz(c) > 128;
-function cores() { const [f, l, e] = PAL[S.pal]; if (S.fun === 'camera' || S.fun === 'foto') return claro(l) ? [f, l, e] : [l, claro(f) ? f : '#FFFFFF', e]; if (S.fun === 'parede') return [l, claro(l) ? luz(f) > 62 ? '#17110D' : f : l, claro(e) ? '#F6EFE3' : e]; return [f, l, e]; }
+function cores() { if (S.cor) return S.cor; const [f, l, e] = PAL[S.pal]; if (S.fun === 'camera' || S.fun === 'foto') return claro(l) ? [f, l, e] : [l, claro(f) ? f : '#FFFFFF', e]; if (S.fun === 'parede') return [l, claro(l) ? luz(f) > 62 ? '#17110D' : f : l, claro(e) ? '#F6EFE3' : e]; return [f, l, e]; }
 function quebra(ps, n) { // até n linhas, o mais parecidas possível
   const tenta = m => { const ls = [[]]; let c = 0; ps.forEach((p, i) => { const t = p.length + (c ? 1 : 0); if (c && c + t > m) { ls.push([]); c = 0; } ls.at(-1).push(i); c += p.length + (c ? 1 : 0); }); return ls; };
   for (let m = Math.max(1, ...ps.map(p => p.length)); m < 500; m++) { const l = tenta(m); if (l.length <= n) return l; } return [ps.map((_, i) => i)];
@@ -208,10 +247,11 @@ function jeito(c, cx, cy, w, h, mo) {
   c.translate(cx + x * w, cy + y * h); c.rotate(a); c.scale(z, z); c.translate(-cx, -cy);
 }
 const veu = mo => { const p = lim(mo.de('e-1').p) - .5; return Math.abs(p) < .01 ? null : p > 0 ? `rgba(8,10,11,${(p * 1.1).toFixed(3)})` : `rgba(255,255,255,${(-p * .45).toFixed(3)})`; }; // descer escurece, subir clareia
+const tinge = c => { if (S.sat < 100) { c.globalCompositeOperation = 'saturation'; c.fillStyle = `rgba(128,128,128,${1 - S.sat / 100})`; c.fillRect(0, 0, W, SH); c.globalCompositeOperation = 'source-over'; } if (S.esc) { c.fillStyle = `rgba(20,14,11,${S.esc / 100})`; c.fillRect(0, 0, W, SH); } };
 function fundoCamera(c, k, ox, oy, v, mo) {
   c.setTransform(k, 0, 0, k, ox, oy); const viva = Mao.ligada && video.readyState >= 2, vid = viva && !exportando && cam().mov === 'vivo' ? video : donoFilme() && filme.readyState >= 2 ? filme : viva ? video : null;
   c.save(); if (mo) jeito(c, R.x + R.w / 2, R.y + R.h / 2, R.w, R.h, mo);
-  if (vid) { const [x, y, w, h] = cobre(vid.videoWidth, vid.videoHeight, W, SH); c.translate(W, 0); c.scale(-1, 1); c.drawImage(vid, x, y, w, h); c.restore(); c.globalCompositeOperation = 'multiply'; c.fillStyle = '#98A5A9'; c.fillRect(0, 0, W, SH); c.globalCompositeOperation = 'source-over'; c.fillStyle = 'rgba(17,21,23,.24)'; c.fillRect(0, 0, W, SH); return; }
+  if (vid) { const [x, y, w, h] = cobre(vid.videoWidth, vid.videoHeight, W, SH); c.translate(W, 0); c.scale(-1, 1); c.drawImage(vid, x, y, w, h); c.restore(); tinge(c); return; }
   if (I.fundo.complete && I.fundo.naturalWidth) c.drawImage(I.fundo, ...cobre(I.fundo.naturalWidth, I.fundo.naturalHeight, W, SH)); else { c.fillStyle = '#2A2F31'; c.fillRect(0, 0, W, SH); } c.restore();
   if (!I.mao.complete || !I.mao.naturalWidth) return; const hh = Math.min(SH * .98, W * .78), hw = hh * 533 / 800, inc = (v.L[1] - v.R[1]) * -26, some = cam().mov === 'vivo' && !exportando ? V.some : v.um ? 1 : 0;
   const mao = (q, m, g, a) => { if (a < .02) return; c.save(); c.globalAlpha = a; c.translate(q[0] * W, q[1] * SH); c.rotate(g * PI / 180); c.scale(m, 1); c.drawImage(I.mao, -.403 * hw, -.419 * hh, hw, hh); c.restore(); };
@@ -221,8 +261,8 @@ function fundo(c, X, Y, k, ox, oy, mo) { // fundo do pôster, em coordenadas do 
   c.save();
   if (S.fun === 'camera') { const z = X * k / R.w; c.setTransform(1, 0, 0, 1, 0, 0); c.beginPath(); c.rect(ox, oy, X * k, Y * k); c.clip(); fundoCamera(c, z, ox - R.x * z, oy - R.y * z, mo.vs[sel ?? 't'], mo); }
   else {
-    c.setTransform(k, 0, 0, k, ox, oy); const im = S.fun === 'parede' ? I.parede : S.fun === 'foto' ? I.foto : null, iw = im?.naturalWidth || im?.width; c.fillStyle = PAL[S.pal][0]; c.fillRect(0, 0, X, Y);
-    if (iw) { c.beginPath(); c.rect(0, 0, X, Y); c.clip(); c.save(); jeito(c, X / 2, Y / 2, X, Y, mo); c.drawImage(im, ...cobre(iw, im.naturalHeight || im.height, X, Y, .5, S.fun === 'parede' ? .66 : .5)); c.restore(); if (S.fun === 'foto') { c.fillStyle = 'rgba(17,21,23,.22)'; c.fillRect(0, 0, X, Y); } }
+    c.setTransform(k, 0, 0, k, ox, oy); const im = S.fun === 'parede' ? I.parede : S.fun === 'foto' ? I.foto : null, iw = im?.naturalWidth || im?.width; c.fillStyle = pal()[0]; c.fillRect(0, 0, X, Y);
+    if (iw) { c.beginPath(); c.rect(0, 0, X, Y); c.clip(); c.save(); jeito(c, X / 2, Y / 2, X, Y, mo); c.drawImage(im, ...cobre(iw, im.naturalHeight || im.height, X, Y, .5, S.fun === 'parede' ? .66 : .5)); c.restore(); if (S.fun === 'foto') { c.fillStyle = 'rgba(20,14,11,.22)'; c.fillRect(0, 0, X, Y); } }
   }
   const s = veu(mo); if (s) { c.setTransform(k, 0, 0, k, ox, oy); c.fillStyle = s; c.fillRect(0, 0, X, Y); } c.restore();
 }
@@ -233,7 +273,7 @@ function quadro(n) {
   requestAnimationFrame(quadro); if (document.hidden) { ant = n; return; } const dt = Math.min(100, n - (ant || n - 16)); ant = n; if (exportando) return;
   try {
     if (cam().mov === 'vivo') passoVivo(n, dt); if (gravando === 'sim') fitar(n); const C = ciclo(); if (C) FI = (FI + dt / C) % 1; rodaFilme(FI, C);
-    molas.passo(dt / 1000, FI, C); const v = molas.vs[sel ?? 't']; palco(v); marcas(C); if (n - lido > 90) { lido = n; leituras(v); }
+    molas.passo(dt / 1000, FI, C); const v = molas.vs[sel ?? 't']; if ($('sai').hidden) palco(v); else previa(); marcas(C); if (n - lido > 90) { lido = n; leituras(v, C); }
   } catch (e) { if (!erros++) console.error(e); }
 }
 let lido = 0;
@@ -241,8 +281,8 @@ let lido = 0;
 function rodaFilme(fi, C) { const l = donoFilme(); if (!l) return; const u = fase(l, fi, C), taxa = Math.max(.25, Math.min(4, l.take.d / (C / vezes(l, C)))); if (Math.abs(filme.playbackRate - taxa) > .01) filme.playbackRate = taxa; if (u < (filme.u ?? 1)) { try { filme.currentTime = 0; filme.play().catch(() => {}); } catch {} } filme.u = u; }
 function marcas(C) { for (const b of $('faixa').querySelectorAll('[data-c]')) { const l = cam(+b.dataset.c || null); b.lastChild.style.transform = `scaleX(${l.mov === 'vivo' ? 0 : fase(l, FI, C).toFixed(3)})`; } }
 function palco(v) {
-  const k = DPR, tl = !FMT[S.fmt][1]; ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#111517'; ctx.fillRect(0, 0, tela.width, tela.height);
-  if (!tl) { fundoCamera(ctx, k, 0, 0, v); ctx.setTransform(k, 0, 0, k, 0, 0); ctx.fillStyle = 'rgba(17,21,23,.52)'; ctx.fillRect(0, 0, W, SH); }
+  const k = DPR, tl = !FMT[S.fmt][1]; ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#1D1613'; ctx.fillRect(0, 0, tela.width, tela.height);
+  if (!tl) { fundoCamera(ctx, k, 0, 0, v); ctx.setTransform(k, 0, 0, k, 0, 0); ctx.fillStyle = 'rgba(29,22,19,.6)'; ctx.fillRect(0, 0, W, SH); }
   ctx.save(); ctx.setTransform(k, 0, 0, k, 0, 0); ctx.beginPath(); ctx.rect(R.x, R.y, R.w, R.h); ctx.clip(); fundo(ctx, R.w, R.h, k, R.x * k, R.y * k, molas); pintaCena(ctx, cena(R.w, R.h, PAD, molas, PenaTela), k, R.x * k, R.y * k); ctx.restore(); guia(v);
 }
 const [l1, l2] = $('regua').children, [cl, cr] = $('guia').querySelectorAll('circle');
@@ -250,37 +290,49 @@ function guia(v) {
   const vivo = cam().mov === 'vivo', some = V.some, a = [v.L[0] * W, v.L[1] * SH], b = [v.R[0] * W, v.R[1] * SH]; $('regua').style.opacity = cl.style.opacity = vivo ? 1 - some : 0; cr.style.opacity = vivo ? 1 : 0;
   if (vivo) { for (const l of [l1, l2]) { l.setAttribute('x1', a[0]); l.setAttribute('y1', a[1]); l.setAttribute('x2', b[0]); l.setAttribute('y2', b[1]); } cl.setAttribute('cx', a[0]); cl.setAttribute('cy', a[1]); cr.setAttribute('cx', b[0]); cr.setAttribute('cy', b[1]); }
   // cantos: mostram qual camada está nas mãos. Ficam quando servem de alça para o tamanho; no padrão e no fundo só piscam
-  const c = caixaAtiva(), mostra = c && !escondido && (c.alca || performance.now() < marcaAte); $('caixa').style.opacity = mostra ? 1 : 0; if (!mostra) return;
+  const c = caixaAtiva(), mostra = c && (c.alca || performance.now() < marcaAte); $('caixa').style.opacity = mostra ? 1 : 0; if (!mostra) return;
   const q = 12; $('caixa').setAttribute('d', [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => `M${c.x + x * c.a - x * q} ${c.y + y * c.b}H${c.x + x * c.a}V${c.y + y * c.b - y * q}`).join(''));
 }
 let marcaAte = 0;
 const caixa = e => { const m = molas.de('e' + e.id), b = Formas.tipo(e.k) === 'bloco', s = e.s * Math.min(R.w, R.h * 1.25, Math.max(R.w, R.h)) / 2; return { x: R.x + (e.x + m.x) * R.w, y: R.y + (e.y + m.y) * R.h, a: b ? R.w * jan(lim(m.w)) * e.s / 2 : s * 1.12, b: b ? R.h * jan(lim(m.p)) * e.s / 2 : s * 1.06, alca: 1 }; };
 function caixaAtiva() { const e = elSel(); if (txDe(sel)) { const t = linhas[sel ?? 't']; return t ? { x: R.x + t.cx, y: R.y + t.cy, a: Math.abs(t.C) * t.a + Math.abs(t.Z) * t.b, b: Math.abs(t.Z) * t.a + Math.abs(t.C) * t.b, alca: 1 } : null; } return e && Formas.tipo(e.k) !== 'padrao' ? caixa(e) : { x: R.x + R.w / 2, y: R.y + R.h / 2, a: R.w / 2 - 12, b: R.h / 2 - 12 }; }
 const naLetra = (id, x, y) => { const t = linhas[id ?? 't']; if (!t) return false; const dx = x - R.x - t.cx, dy = y - R.y - t.cy, X = t.cx + t.C * dx + t.Z * dy, Y = t.cy - t.Z * dx + t.C * dy; return t.ln.some(q => X > q[0] - 8 && X < q[2] + 8 && Y > q[1] && Y < q[3]); };
-function leituras(v) { const T = txDe(sel), f = Letras.F(tx().ft), pc = x => Math.round(lim(x) * 100) + '%'; $('vw').textContent = T ? Math.round(mix(...f.larg, v.w)) : pc(v.w); $('vp').textContent = T ? Math.round(mix(...f.peso, v.p)) : pc(v.p); $('vi').textContent = Math.round(14 * v.i) + '°'; if (sel && V.um) controlesEl(); }
+for (let i = 0; i <= 30; i++) $('riscos').insertAdjacentHTML('beforeend', `<path d="M120 24V${i % 5 ? 34 : 40}" transform="rotate(${-90 + i * 6} 120 112)"/>`);
+// as leituras mostram a mão de verdade: o ponteiro é a largura agora, e a curva é o que ela fez nos últimos segundos ou faz no loop
+const letrinha = (el, w, p, i, g = 0) => { const T = tx(); if (!Letras.tem(T.ft)) return; const P = Letras.palavra(T.ft, 'a', w, p, i), q = P.gs.find(q => q.d); if (!q) return; const k = 88 * P.u; el.setAttribute('d', q.d); el.setAttribute('transform', `rotate(${g}) translate(0 20) matrix(${k} 0 ${-incl(i, T.ft) * -k} ${-k} ${-P.larg * 44} 0)`); };
+const curvaDe = C => { const l = cam(); let q; if (l.mov === 'vivo' || !C) { q = hist.map(h => h.w); if (q.length < 2) q = [.5, .5]; } else q = Array.from({ length: 49 }, (_, j) => vetor(sel, 0, j / 48, C).w); return q.map((v, j) => `${j ? 'L' : 'M'}${(j / (q.length - 1) * 100).toFixed(1)} ${(37 - 34 * lim(v)).toFixed(1)}`).join(''); };
+function leituras(v, C) {
+  const T = txDe(sel), g = T ? T.r : elSel()?.r, w = lim(v.w), p = lim(v.p);
+  if ($('sai').hidden) { if (!largo.matches && !aberto || livre) return; if (largo.matches) { $('vw').textContent = Math.round(w * 100); $('ponta').setAttribute('transform', `rotate(${-90 + 180 * w} 120 112)`); letrinha($('ap'), .5, p, 0); letrinha($('ag'), w, .5, v.i, grau(g)); for (const [k, x] of [['gw', w * 100], ['gp', p * 100], ['gg', grau(g)]]) if (document.activeElement !== $(k) || Mao.ligada) $(k).value = x; }
+    $('cv').setAttribute('d', curvaDe(C)); const loop = cam().mov !== 'vivo' && C, f = loop ? (FI * 100).toFixed(1) : -9; $('cvl').setAttribute('x1', f); $('cvl').setAttribute('x2', f); }
+  else $('xcv').setAttribute('d', curvaDe(C));
+  if (sel && V.um) controlesEl();
+}
+// largura e peso também saem do dedo ou do teclado; com a câmera ligada, quem manda é a mão
+function poePose(o) { if (camera()) return aviso('Com a câmera ligada, quem mexe é a sua mão.', 3000); fila = null; acende(''); if (cam().mov !== 'vivo') movePor('vivo'); if (V.um) umaMao(false); const q = pose(o.w ?? fixo.w, o.p ?? fixo.p, fixo.i); alvo.L = [...q.L]; alvo.R = [...q.R]; salvar(); }
 
 // ---------- dedo, mouse e teclado ----------
 const dedos = new Map(); let pega = null, solto = 0;
-const pos = e => [e.clientX / W, e.clientY / SH], noEl = () => sel === null ? S : sel === -1 ? (S.fun === 'cor' ? null : S.b) : S.els.find(e => e.id === sel && Formas.tipo(e.k) !== 'padrao'); // noEl: o que dá para levar de lugar na camada que está nas mãos
+const pos = e => { const q = ponto(e); return [q[0] / W, q[1] / SH]; }, noEl = () => sel === null ? S : sel === -1 ? (S.fun === 'cor' ? null : S.b) : S.els.find(e => e.id === sel && Formas.tipo(e.k) !== 'padrao'); // noEl: o que dá para levar de lugar na camada que está nas mãos
 const ehTx = e => e === S || e.k === 'texto', tamDe = e => ehTx(e) ? e.tam / 100 : e.s, poeTam = (e, v) => { if (ehTx(e)) e.tam = Math.round(Math.max(8, Math.min(180, v * 100))); else e.s = Math.max(e === S.b ? 1 : .05, Math.min(e === S.b ? 3 : 2.5, v)); };
 const cerca = (q, k) => [Math.max(k === 'R' && !V.um ? alvo.L[0] + .12 : .05, Math.min(k === 'L' ? alvo.R[0] - .12 : .95, q[0])), Math.max(.2, Math.min(.8, q[1]))];
 // em qualquer camada: um dedo em cima dela leva de lugar, dois dedos são as duas mãos e o canto muda o tamanho
 const camera = () => Mao.ligada && cam().mov === 'vivo';
 tela.addEventListener('pointerdown', e => {
-  tela.setPointerCapture(e.pointerId); const q = pos(e), d = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, foi: false, k: '', t: performance.now() }, el = noEl(), px = k => Math.hypot(e.clientX - V[k][0] * W, e.clientY - V[k][1] * SH), vivo = cam().mov === 'vivo'; dedos.set(e.pointerId, d); solto = 0;
+  tela.setPointerCapture(e.pointerId); const [ex, ey] = ponto(e), q = pos(e), d = { x: ex, y: ey, x0: ex, y0: ey, foi: false, k: '', t: performance.now() }, el = noEl(), px = k => Math.hypot(ex - V[k][0] * W, ey - V[k][1] * SH), vivo = cam().mov === 'vivo'; dedos.set(e.pointerId, d); solto = 0;
   const raio = e.pointerType === 'touch' ? 34 : 22, outros = [...dedos.values()].filter(o => o !== d), outro = outros.find(o => o.k === 'el'), mao1 = outros.find(o => o.k === 'L' || o.k === 'R'), c = caixaAtiva();
   if (!camera()) {
     if (outro && el) { if (d.t - outro.t < 350) { el.x = pega.x; el.y = pega.y; } const [a, b] = outro.x < d.x ? [outro, d] : [d, outro]; if (V.um) umaMao(false); a.k = 'L'; b.k = 'R'; a.foi = b.foi = true; pega = null; tomaMaos(); alvo.L = [lim(a.x / W), cerca([.5, a.y / SH], 'L')[1]]; alvo.R = [lim(b.x / W), cerca([.5, b.y / SH], 'R')[1]]; return; }
     if (mao1) { d.k = V.um || outros.length > 1 ? '' : mao1.k === 'R' ? 'L' : 'R'; return; }
   }
-  if (el && c?.alca && Math.abs(Math.abs(e.clientX - c.x) - c.a) < raio && Math.abs(Math.abs(e.clientY - c.y) - c.b) < raio) { d.k = 'canto'; pega = { s: tamDe(el), d: Math.hypot(e.clientX - c.x, e.clientY - c.y), c }; return; }
+  if (el && c?.alca && Math.abs(Math.abs(ex - c.x) - c.a) < raio && Math.abs(Math.abs(ey - c.y) - c.b) < raio) { d.k = 'canto'; pega = { s: tamDe(el), d: Math.hypot(ex - c.x, ey - c.y), c }; return; }
   if (vivo && !camera() && Math.min(px('R'), V.um ? 1e9 : px('L')) < raio * 1.3) { d.k = px('R') < px('L') || V.um ? 'R' : 'L'; return; }
-  if (el && (!txDe(sel) || naLetra(sel, e.clientX, e.clientY))) { d.k = 'el'; pega = { c: [d.x, d.y], x: el.x, y: el.y }; return; }
+  if (el && (!txDe(sel) || naLetra(sel, ex, ey))) { d.k = 'el'; pega = { c: [d.x, d.y], x: el.x, y: el.y }; return; }
   if (camera()) return; const dist = k => Math.hypot(q[0] - V[k][0], (q[1] - V[k][1]) * SH / W); d.k = V.um || dist('R') < dist('L') ? 'R' : 'L';
 });
 function tomaMaos() { fila = null; acende(''); if (cam().mov !== 'vivo') { const v = molas.vs[sel ?? 't']; movePor('vivo'); for (const k of ['L', 'R']) { V[k] = [...v[k]]; alvo[k] = [...v[k]]; } hist = []; } if (gravando === 'espera') comecar(); aviso(''); }
 tela.addEventListener('pointermove', e => {
-  const d = dedos.get(e.pointerId); if (!d) return; d.x = e.clientX; d.y = e.clientY; const era = d.foi; if (!d.foi && Math.hypot(d.x - d.x0, d.y - d.y0) > 6) d.foi = true; if (!d.foi || !d.k) return;
+  const d = dedos.get(e.pointerId); if (!d) return; [d.x, d.y] = ponto(e); const era = d.foi; if (!d.foi && Math.hypot(d.x - d.x0, d.y - d.y0) > 6) d.foi = true; if (!d.foi || !d.k) return;
   if (d.k === 'el' || d.k === 'canto') {
     const el = noEl(); if (!el || !pega) return; if (!era) { marca(); fila = null; acende(''); if (d.k === 'el' && gravando === 'espera') comecar(); }
     if (d.k === 'canto') poeTam(el, pega.s * Math.hypot(d.x - pega.c.x, d.y - pega.c.y) / pega.d); else { el.x = pega.x + (d.x - pega.c[0]) / R.w; el.y = pega.y + (d.y - pega.c[1]) / R.h; base = null; } controlesEl(); return;
@@ -300,8 +352,8 @@ function tocou(x, y) {
 }
 tela.addEventListener('wheel', e => { const el = sel === null ? null : noEl(); if (!el) return; e.preventDefault(); poeTam(el, tamDe(el) * Math.exp(-e.deltaY / 600)); controlesEl(); salvar(); }, { passive: false });
 addEventListener('keydown', e => {
-  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !/^(txt|peq)$/.test(e.target.id)) { e.preventDefault(); return desfaz(); }
-  if (e.key === 'Escape') { if (!$('sai').hidden) return abreSai(false); if (!$('novo').hidden) return abreNovo(false); if (sel) ativa(null); return; }
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !/^(txt|peq|hex)$/.test(e.target.id)) { e.preventDefault(); return desfaz(); }
+  if (e.key === 'Escape') { if (!$('sai').hidden) return abreSai(false); if (livre) return esconder(false); if (e.target.closest?.('#painel,#folha') && aberto) return fecha(); if (sel) ativa(null); return; }
   if (e.target !== tela) return; const el = noEl(); if (/Delete|Backspace/.test(e.key)) return tirar();
   const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!k) return; e.preventDefault();
   if (el && sel) { el.x += k[0] * .01; el.y += k[1] * .01; return salvar(); }
@@ -326,30 +378,31 @@ function aoVer(hs, t) {
 }
 let vistas = 0;
 async function ligarCam(volta2) {
-  $('bcam').disabled = true; aviso('Ligando a câmera e o leitor de mãos'); try { sessionStorage.setItem('braca-cam', Date.now() + '|' + (sel || '')); } catch {}
+  $('bcam').disabled = $('bcam2').disabled = true; aviso('Ligando a câmera e o leitor de mãos'); try { sessionStorage.setItem('braca-cam', Date.now() + '|' + (sel || '')); } catch {}
   try { vistas = 0; await Mao.ligar(video, aoVer); fila = null; acende(''); umaMao(false); if (cam().mov !== 'vivo') movePor('vivo'); if (S.fun !== 'camera' && !ciclo()) por('fun', 'camera'); aviso('Mostre as duas mãos para a câmera.'); }
   catch (e) { console.error(e); aviso(volta2 ? '' : e.name === 'NotAllowedError' ? 'A câmera não abriu aqui. Libere o acesso nas configurações do navegador e tente de novo. Por enquanto, mexa com dois dedos.' : e.name === 'NotFoundError' ? 'Não achei câmera neste aparelho. Mexa com dois dedos ou com o mouse.' : 'O leitor de mãos não carregou. Confira a internet e tente de novo.', 9000); }
-  $('bcam').disabled = false; try { sessionStorage.removeItem('braca-cam'); } catch {} camUi();
+  try { sessionStorage.removeItem('braca-cam'); } catch {} camUi();
 }
-function camUi() { const l = Mao.ligada; $('bcam').textContent = l ? 'Desligar câmera' : 'Ligar câmera'; $('bcam').setAttribute('aria-pressed', l); $('demo').hidden = l; frases(); }
-$('bcam').onclick = () => { if (!Mao.ligada) return ligarCam(); Mao.desligar(video); segura = false; umaMao(false); alvo.L = [.29, M]; alvo.R = [.71, M]; alvo.r = 0; camUi(); aviso(''); };
+function camUi() { const l = Mao.ligada; for (const b of [$('bcam'), $('bcam2')]) { b.textContent = l ? 'Desligar câmera' : 'Ligar câmera'; b.setAttribute('aria-pressed', l); b.disabled = false; } $('demo').disabled = l; frases(); }
+$('bcam2').onclick = $('bcam').onclick = () => { if (!Mao.ligada) return ligarCam(); Mao.desligar(video); segura = false; umaMao(false); alvo.L = [.29, M]; alvo.R = [.71, M]; alvo.r = 0; camUi(); aviso(''); };
 
 // ---------- gravar ----------
 let gravando = '', fita = [], t0 = 0, conta, fitaVid = null, fitaId = 0, fi0 = 0, lugar = null; const MAX = 8000;
-function comecar() { const e = noEl(); gravando = 'sim'; fita = []; t0 = performance.now(); fitaId = Date.now(); fi0 = FI; lugar = e ? { x: e.x, y: e.y, r: e.r } : null; solto = 0; aviso(''); if (Mao.ligada) try { const tipo = ['video/webm;codecs=vp9', 'video/webm', 'video/mp4'].find(m => MediaRecorder.isTypeSupported(m)), partes = [], id = String(fitaId), r = new MediaRecorder(Mao.fluxo, { mimeType: tipo, videoBitsPerSecond: 5e6 }); r.ondataavailable = e => e.data.size && partes.push(e.data); r.onstop = () => { if (!camadas().some(c => cam(c).take?.c === id)) return; const v = document.createElement('video'); v.id = id; v.muted = v.playsInline = v.loop = true; v.src = URL.createObjectURL(new Blob(partes, { type: tipo })); v.play().catch(() => {}); if (filme) URL.revokeObjectURL(filme.src); filme = v; }; r.start(); fitaVid = r; } catch (e) { console.error(e); } }
-function fitar(n) { const v = hist.at(-1), e = noEl(); fita.push([n - t0, [v.w, v.p, v.i, ...v.L, ...v.R, v.um ? 1 : 0, ...(e && ehTx(e) ? [e.n, e.lay, e.ali, e.x - lugar.x, e.y - lugar.y] : e ? [e.x - lugar.x, e.y - lugar.y, e.r - lugar.r] : [0, 0, 0])].map(r3)]); const s = (Math.max(0, n - t0) / 1000).toFixed(1).replace('.', ','); $('grava').textContent = $('solta').textContent = 'Parar, ' + s + ' s'; if (n - t0 >= MAX || solto && n - solto > 900) parar(); }
+const poeGrava = (e, t = '') => { $('grava').dataset.e = e; const n = { espera: 'Cancelar', conta: 'Cancelar', sim: 'Parar' }[e] || 'Gravar gesto'; $('grava').setAttribute('aria-label', n); $('grava').title = n; $('tempo').hidden = !e; $('mov').style.visibility = e ? 'hidden' : ''; $('tempo').textContent = t; };
+function comecar() { const e = noEl(); gravando = 'sim'; poeGrava('sim', '0,0 s'); fita = []; t0 = performance.now(); fitaId = Date.now(); fi0 = FI; lugar = e ? { x: e.x, y: e.y, r: e.r } : null; solto = 0; aviso(''); if (Mao.ligada) try { const tipo = ['video/webm;codecs=vp9', 'video/webm', 'video/mp4'].find(m => MediaRecorder.isTypeSupported(m)), partes = [], id = String(fitaId), r = new MediaRecorder(Mao.fluxo, { mimeType: tipo, videoBitsPerSecond: 5e6 }); r.ondataavailable = e => e.data.size && partes.push(e.data); r.onstop = () => { if (!camadas().some(c => cam(c).take?.c === id)) return; const v = document.createElement('video'); v.id = id; v.muted = v.playsInline = v.loop = true; v.src = URL.createObjectURL(new Blob(partes, { type: tipo })); v.play().catch(() => {}); if (filme) URL.revokeObjectURL(filme.src); filme = v; }; r.start(); fitaVid = r; } catch (e) { console.error(e); } }
+function fitar(n) { const v = hist.at(-1), e = noEl(); fita.push([n - t0, [v.w, v.p, v.i, ...v.L, ...v.R, v.um ? 1 : 0, ...(e && ehTx(e) ? [e.n, e.lay, e.ali, e.x - lugar.x, e.y - lugar.y] : e ? [e.x - lugar.x, e.y - lugar.y, e.r - lugar.r] : [0, 0, 0])].map(r3)]); const s = (Math.max(0, n - t0) / 1000).toFixed(1).replace('.', ','); $('tempo').textContent = s + ' s'; if (n - t0 >= MAX || solto && n - solto > 900) parar(); }
 function parar() {
-  clearInterval(conta); $('conta').hidden = true; const foi = gravando === 'sim', fim = solto || performance.now() - (foi && Mao.ligada && performance.now() - t0 < MAX ? 450 : 0); gravando = ''; rotulo(); $('solta').hidden = true; if (voltaPainel) esconder(false); voltaPainel = false; try { if (fitaVid?.state === 'recording') fitaVid.stop(); } catch {} fitaVid = null;
+  clearInterval(conta); $('conta').hidden = true; const foi = gravando === 'sim', fim = solto || performance.now() - (foi && Mao.ligada && performance.now() - t0 < MAX ? 450 : 0); gravando = ''; poeGrava(''); if (voltaPainel) esconder(false); voltaPainel = false; try { if (fitaVid?.state === 'recording') fitaVid.stop(); } catch {} fitaVid = null;
   if (!foi) return aviso(''); fita = fita.filter(f => f[0] <= fim - t0); const d = fita.at(-1)?.[0] || 0; if (d < 500) return aviso('Foi curto demais. Tente um gesto mais longo.', 3500);
   const N = Math.min(240, Math.round(d / 33)), l = cam(), e = noEl(); let j = 0; const q = Array.from({ length: N }, (_, i) => { const t = d * i / (N - 1); while (j < fita.length - 1 && fita[j + 1][0] <= t) j++; return fita[j][1]; });
   if (e && lugar) Object.assign(e, lugar); movePor('take', { d: Math.round(d), q, c: String(fitaId), f: 0 }); l.take.f = resto(fi0 * vezes(l, ciclo())); salvar();
   aviso(S.els.length || sel ? 'Só esta camada ficou com esse gesto. Escolha outra e grave o dela.' : 'Seu gesto está em loop. Agora dá para ajustar e exportar.', 4500);
 }
 let voltaPainel = false;
-$('grava').onclick = $('solta').onclick = () => {
+$('grava').onclick = () => {
   if (gravando) return parar(); if (cam().mov !== 'vivo') movePor('vivo'); fila = null; acende('');
-  if (!Mao.ligada) { gravando = 'espera'; $('grava').textContent = 'Cancelar'; return aviso(matchMedia('(pointer:coarse)').matches ? noEl() ? 'Dois dedos são as mãos, um dedo leva de lugar. Quando soltar, vira loop.' : 'Mexa com dois dedos no pôster. Quando soltar, vira loop.' : noEl() ? 'Arraste uma mão ou a própria camada. Aperte Parar quando acabar.' : 'Arraste uma mão para começar. Aperte Parar quando acabar.'); }
-  gravando = 'conta'; if (!escondido) { esconder(true); voltaPainel = true; } $('solta').hidden = false; $('solta').textContent = 'Cancelar'; let n = 3; $('conta').hidden = false; $('conta').textContent = n; conta = setInterval(() => { if (--n) $('conta').textContent = n; else { clearInterval(conta); $('conta').hidden = true; comecar(); } }, 800);
+  if (!Mao.ligada) { gravando = 'espera'; poeGrava('espera', 'Esperando seu gesto'); if (!largo.matches && aberto) fecha(); return aviso(matchMedia('(pointer:coarse)').matches ? noEl() ? 'Dois dedos são as mãos, um dedo leva de lugar. Quando soltar, vira loop.' : 'Mexa com dois dedos no pôster. Quando soltar, vira loop.' : noEl() ? 'Arraste uma mão ou a própria camada. Aperte Parar quando acabar.' : 'Arraste uma mão para começar. Aperte Parar quando acabar.'); }
+  gravando = 'conta'; poeGrava('conta', 'Prepare as mãos'); if (!livre) { voltaPainel = largo.matches; largo.matches ? esconder(true) : fecha(); } mostra(); let n = 3; $('conta').hidden = false; $('conta').textContent = n; conta = setInterval(() => { if (--n) $('conta').textContent = n; else { clearInterval(conta); $('conta').hidden = true; comecar(); } }, 800);
 };
 
 // ---------- interface ----------
@@ -370,71 +423,92 @@ const G = (k, t) => `<button class="w" data-g="${k}" aria-pressed="false">${t}</
   fundo: [`Duas mãos mexem no fundo. ${G('afastar', 'Afastar')} dá zoom, ${G('juntar', 'juntar')} volta, a ${G('diagonal', 'diagonal')} gira, ${G('descer', 'descer')} escurece e ${G('subir', 'subir')} clareia.`, `Uma mão arrasta a imagem ${G('lado', 'de lado')} ou ${G('altura', 'na altura')}.`],
   fundocor: [`Duas mãos mexem na cor do fundo. ${G('descer', 'Descer')} escurece e ${G('subir', 'subir')} clareia.`, ''] };
 let dito = '';
-function frases() { const e = elSel(), t = txDe(sel) ? 'texto' : sel === -1 ? S.fun === 'cor' ? 'fundocor' : 'fundo' : { sinal: 'forma' }[Formas.tipo(e.k)] || Formas.tipo(e.k), so = t === 'fundocor' || t === 'padrao' && !reage(e.k); $('p2').hidden = so; $('tira').hidden = so || Mao.ligada; if (dito === t) return; dito = t; ativo = ''; $('p1').innerHTML = DIZ[t][0]; $('p2').innerHTML = DIZ[t][1]; document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => toca(TOCA[b.dataset.g], false)); }
+function frases() { const e = elSel(), t = txDe(sel) ? 'texto' : sel === -1 ? S.fun === 'cor' ? 'fundocor' : 'fundo' : { sinal: 'forma' }[Formas.tipo(e.k)] || Formas.tipo(e.k), so = t === 'fundocor' || t === 'padrao' && !reage(e.k); $('p2').hidden = so; $('tira').disabled = so || Mao.ligada; if (dito === t) return; dito = t; ativo = ''; $('p1').innerHTML = DIZ[t][0]; $('p2').innerHTML = DIZ[t][1]; document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => toca(TOCA[b.dataset.g], false)); }
 // nomes das camadas, com número quando há duas iguais
 const textos = () => [...(palavras().length || sel === null || !S.els.some(e => e.k === 'texto') ? [null] : []), ...S.els.filter(e => e.k === 'texto').map(e => e.id).sort((a, b) => a - b)];
 const nomeDe = id => { if (id === -1) return 'Fundo'; if (txDe(id)) { const t = textos(); return t.length > 1 ? 'Texto ' + (t.indexOf(id) + 1) : 'Texto'; } const e = S.els.find(x => x.id === id), g = S.els.filter(x => x.k === e.k).sort((a, b) => a.id - b.id); return Formas.nome(e.k) + (g.length > 1 ? ' ' + (g.indexOf(e) + 1) : ''); };
-const rotulo = () => { $('grava').replaceChildren('Gravar gesto', Object.assign(document.createElement('span'), { textContent: nomeDe(sel) })); };
+
 function faixa() {
-  const f = $('faixa').querySelector('.fila'), x = f.scrollLeft, t = textos(); f.replaceChildren(...porCima().filter(id => !txDe(id) || t.includes(id)).map(id => { const b = document.createElement('button'), l = cam(id), [n, m, u] = ['span', 'small', 'i'].map(t => document.createElement(t)); b.className = 'c'; b.dataset.c = id || 0; b.setAttribute('aria-pressed', id === sel); n.textContent = nomeDe(id); m.textContent = l.mov === 'vivo' ? id === sel ? 'nas mãos' : 'parado' : MOV[l.mov].toLowerCase(); b.append(n, m, u); b.onclick = () => { ativa(id); f.querySelector('[aria-pressed=true]')?.focus({ preventScroll: true }); }; const nada = txDe(id) && !palavrasDe(txDe(id)).length; if (nada) m.textContent = 'vazio'; if (id !== sel || (nada && !id) || (id === -1 && S.fun === 'cor')) return b;
+  const f = $('faixa'), x = f.scrollLeft, t = textos(); f.replaceChildren(...porCima().filter(id => !txDe(id) || t.includes(id)).map(id => { const b = document.createElement('button'), l = cam(id), [n, m, u] = ['span', 'small', 'i'].map(t => document.createElement(t)); b.className = 'c'; b.dataset.c = id || 0; b.setAttribute('aria-pressed', id === sel); n.textContent = nomeDe(id); m.textContent = l.mov === 'vivo' ? id === sel ? 'nas mãos' : 'parado' : MOV[l.mov].toLowerCase(); b.append(n, m, u); b.onclick = () => { ativa(id); f.querySelector('[aria-pressed=true]')?.focus({ preventScroll: true }); }; const nada = txDe(id) && !palavrasDe(txDe(id)).length; if (nada) m.textContent = 'vazio'; if (id !== sel || (nada && !id) || (id === -1 && S.fun === 'cor')) return b;
     // o x fica só na camada escolhida, para ninguém apagar sem querer ao trocar de camada
     const g = document.createElement('span'), z = document.createElement('button'); g.className = 'ca'; z.className = 'x'; z.title = 'Remover ' + nomeDe(id); z.setAttribute('aria-label', z.title); z.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9"/></svg>'; z.onclick = tirar; g.append(b, z); return g; }));
-  f.scrollLeft = x; const p = f.querySelector('[aria-pressed=true]'); if (p && (p.offsetLeft < f.scrollLeft || p.offsetLeft + p.offsetWidth + 36 > f.scrollLeft + f.clientWidth)) f.scrollLeft = p.offsetLeft - 24;
+  f.scrollLeft = x; 
 }
 function grupo(el, itens, on, faz, off = () => false) { el.replaceChildren(...itens.map(([k, n]) => { const b = document.createElement('button'); b.className = 'o'; b.textContent = n; b.disabled = off(k); b.setAttribute('aria-pressed', !!on(k)); b.onclick = () => { const i = [...el.children].indexOf(b); faz(k); el.children[i]?.focus({ preventScroll: true }); }; return b; })); }
-let aba = 'gestos';
 function tudo() {
-  if (!largo.matches) grupo($('abas'), [['gestos', 'Gestos'], ['texto', 'Texto'], ['elementos', 'Elementos'], ['formato', 'Formato'], ['animacao', 'Animação']], k => aba === k, k => { aba = k; tudo(); });
-  document.querySelectorAll('[data-aba]').forEach(d => d.classList.toggle('on', d.dataset.aba === aba));
-  const T = tx(); if (document.activeElement !== $('txt')) $('txt').value = T.txt; if (document.activeElement !== $('peq')) $('peq').value = S.peq; $('fonte').value = T.ft; $('qtx').textContent = textos().length > 1 ? nomeDe(T === S ? null : T.id) : 'Texto';
+  document.querySelectorAll('[data-aba]').forEach(d => d.classList.toggle('on', d.dataset.aba === aba)); $('titulo').textContent = { texto: 'Texto', elementos: 'Elementos', cores: 'Cores', fundo: 'Fundo', camadas: 'Camadas', gestos: 'Gestos' }[aba] || ''; const cs = cores(); document.documentElement.style.setProperty('--cor', corViva(cs[2])); document.documentElement.style.setProperty('--corf', corViva(cs[2], 1)); cs.forEach((c, i) => document.querySelectorAll('.k' + i).forEach(k => k.setAttribute('fill', c)));
+  const T = tx(); if (document.activeElement !== $('txt')) $('txt').value = T.txt; if (document.activeElement !== $('peq')) $('peq').value = S.peq; pintaFontes(T); $('qtx').textContent = textos().length > 1 ? nomeDe(T === S ? null : T.id) : 'Frase';
   for (const [k, u] of [['tam', '%'], ['suav', '%'], ['exag', '%'], ['atra', ' ms'], ['vel', '%']]) { const v = (k === 'tam' ? T : cam())[k]; $(k).value = v; $(k).nextElementSibling.textContent = v + u; }
   grupo($('quem'), palavrasDe(T).map((p, i) => [i, p]), i => !T.fora.includes(i), i => { marca(); T.fora = T.fora.includes(i) ? T.fora.filter(x => x !== i) : [...T.fora, i]; tudo(); salvar(); });
-  grupo($('fmt'), FMT.map((f, i) => [i, f[0]]), i => S.fmt === i, i => por('fmt', i));
+  grupo($('topo'), FMT.map((f, i) => [i, f[0]]), i => S.fmt === i, i => por('fmt', i)); $('fmtN').textContent = FMT[S.fmt][0] === 'Tela' ? 'Formato' : FMT[S.fmt][0];
   grupo($('fun'), Object.entries(FUN), k => S.fun === k, k => { if (k === 'foto') { destino = 'base'; return $('foto').click(); } por('fun', k); });
   grupo($('mov'), Object.entries(MOV), k => cam().mov === k, k => { if (gravando) parar(); if (cam().mov !== k) movePor(k); }, k => k === 'take' && !cam().take);
-  $('pal').replaceChildren(...PAL.map((p, i) => { const b = document.createElement('button'); b.setAttribute('aria-label', 'Paleta ' + (i + 1)); b.setAttribute('aria-pressed', S.pal === i); for (const c of p) { const s = document.createElement('span'); s.style.background = c; b.append(s); } b.onclick = () => { por('pal', i); $('pal').children[i].focus({ preventScroll: true }); }; return b; }));
-  $('qual').textContent = $('nome').textContent = nomeDe(sel); if (!gravando) rotulo(); frases(); faixa(); controlesEl();
+  $('pal').replaceChildren(...PAL.map((p, i) => { const b = document.createElement('button'); b.setAttribute('aria-label', 'Paleta ' + (i + 1)); b.setAttribute('aria-pressed', !S.cor && S.pal === i); for (const c of p) { const s = document.createElement('span'); s.style.background = c; b.append(s); } b.onclick = () => { marca(); S.cor = null; S.pal = i; tudo(); salvar(); $('pal').children[i].focus({ preventScroll: true }); }; return b; }));
+  pintaCor(); $('ajcam').hidden = S.fun === 'cor'; for (const k of ['esc', 'sat']) { $(k).closest('label').hidden = S.fun !== 'camera'; poeNum(k, S[k] + '%', S[k]); } poeNum('zoom', Math.round(S.b.s * 100) + '%', S.b.s * 100);
+  $('nome').textContent = nomeDe(sel); $('qual').textContent = nomeDe(sel) + ': ' + MOV[cam().mov].toLowerCase(); $('quemMao').textContent = largo.matches ? nomeDe(sel) + ' nas mãos' : 'Camadas'; $('bl').style.maxWidth = largo.matches ? '220px' : ''; frases(); faixa(); controlesEl(); if (!$('sai').hidden) poeSai(); document.querySelectorAll('[data-ir]').forEach(b => b.setAttribute('aria-pressed', aberto && !livre && b.dataset.ir === aba));
+}
+const poeNum = (k, t, v) => { $(k).value = v; $(k).nextElementSibling.textContent = t; };
+// na interface, a cor do pôster só entra se der para ver em cima do café (ou do creme da folha)
+function corViva(c, f) { const l = luz(c); return f ? l > 170 ? '#161514' : c : l < 90 ? '#F3F2EF' : c; }
+let fonteDe = ''; function pintaFontes(T) { $('nfonte').textContent = Letras.F(T.ft).nome; if (!$('fonte').children.length) $('fonte').append(...FONTES.map(f => { const b = document.createElement('button'), [w, d] = AMOSTRAS[f.id]; b.className = 'o am'; b.dataset.f = f.id; b.title = f.nome; b.setAttribute('aria-label', f.nome); b.innerHTML = `<svg viewBox="0 -800 ${w} 900" aria-hidden="true">${d}</svg>`; b.onclick = () => trocaFonte(f.id); return b; })); [...$('fonte').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.f === T.ft)); if (fonteDe !== T.ft && Letras.tem(T.ft)) { fonteDe = T.ft; const P = Letras.palavra(T.ft, 'a', .6, .75, 0), q = P.gs.find(q => q.d), k = 30 * P.u; if (q) { $('ia').setAttribute('d', q.d); $('ia').setAttribute('transform', `matrix(${k} 0 0 ${-k} ${14 - P.larg * 15} 22)`); } } }
+// ---------- cor: matiz, saturação e brilho, ou o HEX direto. Mexer numa cor solta a paleta
+const paraHsv = x => { const [r, g, b] = [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16) / 255), M = Math.max(r, g, b), d = M - Math.min(r, g, b), h = !d ? 0 : M === r ? ((g - b) / d + 6) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4; return { h: Math.round(h * 60) % 360, s: M ? d / M : 0, v: M }; };
+const paraHex = ({ h, s, v }) => '#' + [5, 3, 1].map(n => { const k = (n + h / 60) % 6; return Math.round(255 * (v - v * s * Math.max(0, Math.min(k, 4 - k, 1)))).toString(16).padStart(2, '0'); }).join('').toUpperCase();
+let alvoCor = 2, hsv = { h: 0, s: 0, v: 1 };
+function poeCor(x) { const c = cores().map(v => v.toUpperCase()); c[alvoCor] = x; S.cor = c; tudo(); salvar(); }
+function pintaCor() {
+  const cs = cores(), x = cs[alvoCor].toUpperCase(); if (paraHex(hsv) !== x) { const n = paraHsv(x); hsv = n.s && n.v ? n : { ...n, h: hsv.h }; }
+  $('alvos').replaceChildren(...[[1, 'Letra'], [2, 'Forma'], [0, 'Fundo']].map(([i, n], j) => { const b = document.createElement('button'), a = document.createElement('i'); b.className = 'o'; a.style.background = cs[i]; b.append(a, n); b.setAttribute('aria-pressed', alvoCor === i); b.onclick = () => { alvoCor = i; pintaCor(); $('alvos').children[j].focus({ preventScroll: true }); }; return b; }));
+  $('sv').style.background = `linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,transparent),hsl(${hsv.h} 100% 50%)`; $('sv').firstChild.style.cssText = `left:${hsv.s * 100}%;top:${100 - hsv.v * 100}%`; $('sv').setAttribute('aria-valuenow', Math.round(hsv.v * 100)); $('sv').setAttribute('aria-valuetext', `Saturação ${Math.round(hsv.s * 100)}, brilho ${Math.round(hsv.v * 100)}`); $('matiz').value = hsv.h;
+  if (document.activeElement !== $('hex')) $('hex').value = x; const longe = alvoCor === 0 && S.fun !== 'cor'; if (document.activeElement !== $('hex')) { $('hexn').hidden = !longe; $('hexn').textContent = longe ? 'Esta cor aparece com o fundo em Cor.' : ''; }
+}
+{
+  const sv = $('sv'), vai = e => { const q = sv.getBoundingClientRect(); hsv = { ...hsv, s: lim((e.clientX - q.left) / q.width), v: 1 - lim((e.clientY - q.top) / q.height) }; poeCor(paraHex(hsv)); }; let on = false;
+  sv.onpointerdown = e => { marca(); on = true; sv.setPointerCapture(e.pointerId); vai(e); }; sv.onpointermove = e => on && vai(e); sv.onpointerup = sv.onpointercancel = () => on = false;
+  sv.onkeydown = e => { const k = { ArrowLeft: ['s', -.02], ArrowRight: ['s', .02], ArrowUp: ['v', .02], ArrowDown: ['v', -.02] }[e.key]; if (!k) return; e.preventDefault(); marca(); hsv = { ...hsv, [k[0]]: lim(hsv[k[0]] + k[1]) }; poeCor(paraHex(hsv)); };
+  $('matiz').onpointerdown = marca; $('matiz').oninput = e => { hsv = { ...hsv, h: +e.target.value }; if (hsv.s < .02 || hsv.v < .02) { hsv.s = Math.max(hsv.s, .7); hsv.v = Math.max(hsv.v, .8); } poeCor(paraHex(hsv)); };
+  $('hex').onfocus = e => { marca(); e.target.select(); }; $('hex').oninput = e => { const x = '#' + e.target.value.replace(/[^0-9a-f]/gi, '').toUpperCase(), ok = x.length === 7; $('hexn').hidden = ok; $('hexn').textContent = ok ? '' : 'Use 6 dígitos, como FF7A5C.'; if (ok) { hsv = paraHsv(x); poeCor(x); } }; $('hex').onblur = () => pintaCor(); $('hex').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
 }
 const amostras = (el, on, faz, cs = cores()) => $(el).replaceChildren(...[1, 2, 0].map((c, i) => { const b = document.createElement('button'); b.style.background = cs[c]; b.setAttribute('aria-label', ['Cor da letra', 'Cor de destaque', 'Cor do fundo'][i]); b.setAttribute('aria-pressed', on === i); b.onclick = () => { faz(i); $(el).children[i]?.focus({ preventScroll: true }); }; return b; }));
 const grau = g => Math.round((((g || 0) + 180) % 360 + 360) % 360 - 180);
 function controlesEl() {
   const T = tx(); $('tam').value = T.tam; $('tam').nextElementSibling.textContent = T.tam + '%'; $('tgiro').value = grau(T.r); $('tgiro').nextElementSibling.textContent = grau(T.r) + '°'; amostras('tcores', T.c || 0, i => { marca(); tx().c = i; controlesEl(); salvar(); });
-  const e = S.els.find(x => x.id === sel); $('sel').hidden = $('linha').hidden = !e; $('vazio').hidden = !!e; if (!e) return; const pd = Formas.tipo(e.k) === 'padrao', cs = cores();
+  const e = S.els.find(x => x.id === sel); $('sel').hidden = !e || e.k === 'texto'; if (!e) return; const pd = Formas.tipo(e.k) === 'padrao', cs = cores();
   const tm = Math.round(tamDe(e) * 100); $('es').value = tm; $('es').nextElementSibling.textContent = tm + '%'; $('lgiro').hidden = pd; const g = grau(e.r); $('er').value = g; $('er').nextElementSibling.textContent = g + '°';
   $('cores').style.visibility = e.k === 'foto' ? 'hidden' : ''; amostras('cores', e.c, i => muda('c', i), cs);
   $('efr').textContent = e.fr ? 'Na frente' : 'Atrás'; $('emi').textContent = ['Normal', 'Mistura', 'Inverte'][e.mi || 0]; for (const k of ['efr', 'emi']) $(k).classList.add('f');
 }
-// ---------- ordem das camadas: arrastar os nomes. Da esquerda (frente) para a direita (trás); o fundo não sai do fim
+// ---------- ordem das camadas: arrastar os nomes. De cima (frente) para baixo (trás); o fundo não sai do fim
 function poeOrdem(ids) { const o = ids.filter(id => id !== -1), i = o.indexOf(null), acha = id => S.els.find(e => e.id === id); o.forEach((id, j) => { if (id !== null) acha(id).fr = j < i; }); S.els = o.filter(id => id !== null).reverse().map(acha); }
 function leva(ordem, id, viz, depois) { const o = ordem.filter(x => x !== id); o.splice(o.indexOf(viz) + (depois ? 1 : 0), 0, id); return o; }
 let arr = null, semClique = 0;
 {
-  const f = $('faixa').querySelector('.fila'), idDe = n => +n.dataset.c || null, caixinha = b => b.closest('.ca') || b;
+  const f = $('faixa'), idDe = n => +n.dataset.c || null, caixinha = b => b.closest('.ca') || b;
   const pegaCamada = () => {
-    const a = arr; clearTimeout(a.t); if (gravando) parar(); marca(); a.on = true; a.antes = porCima(); a.x0 = a.x; a.s0 = f.scrollLeft;
-    a.pos = [...f.querySelectorAll('[data-c]')].map(b => { const c = caixinha(b); return { id: idDe(b), el: c, x: c.offsetLeft, w: c.offsetWidth }; }); a.eu = a.pos.find(p => p.id === a.id); a.de = a.pos.indexOf(a.eu); a.para = a.de;
-    try { f.setPointerCapture(a.p); } catch {} f.classList.add('arrasta'); a.eu.el.classList.add('pego'); navigator.vibrate?.(8); a.roda = setInterval(() => { const q = f.getBoundingClientRect(), v = a.x < q.left + 30 ? -6 : a.x > q.right - 30 ? 6 : 0; if (v) { f.scrollLeft += v; move(); } }, 16);
+    const a = arr; clearTimeout(a.t); if (gravando) parar(); marca(); a.on = true; a.antes = porCima(); a.x0 = a.x; 
+    a.pos = [...f.querySelectorAll('[data-c]')].map(b => { const c = caixinha(b); return { id: idDe(b), el: c, x: c.offsetTop, w: c.offsetHeight }; }); a.eu = a.pos.find(p => p.id === a.id); a.de = a.pos.indexOf(a.eu); a.para = a.de;
+    try { f.setPointerCapture(a.p); } catch {} f.classList.add('arrasta'); a.eu.el.classList.add('pego'); navigator.vibrate?.(8); a.roda = setInterval(() => { const q = f.getBoundingClientRect(), v = 0; if (v) { 0; move(); } }, 16);
   };
   const move = () => {
-    const a = arr, dx = a.x - a.x0 + f.scrollLeft - a.s0, meio = a.eu.x + a.eu.w / 2 + dx, outros = a.pos.filter(p => p !== a.eu && p.id !== -1); let para = 0; for (const p of outros) if (meio > p.x + p.w / 2) para++;
-    a.eu.el.style.transform = `translateX(${dx}px)`; const passo = a.eu.w + 24; outros.forEach((p, j) => { const era = a.pos.indexOf(p) < a.de; p.el.style.transform = `translateX(${era && j >= para ? passo : !era && j < para ? -passo : 0}px)`; });
+    const a = arr, dx = a.x - a.x0 + 0, meio = a.eu.x + a.eu.w / 2 + dx, outros = a.pos.filter(p => p !== a.eu && p.id !== -1); let para = 0; for (const p of outros) if (meio > p.x + p.w / 2) para++;
+    a.eu.el.style.transform = `translateY(${dx}px)`; const passo = a.eu.w + 8; outros.forEach((p, j) => { const era = a.pos.indexOf(p) < a.de; p.el.style.transform = `translateY(${era && j >= para ? passo : !era && j < para ? -passo : 0}px)`; });
     if (para === a.para) return; a.para = para; const viz = outros[para] || outros.at(-1); poeOrdem(para === a.de ? a.antes : leva(a.antes, a.id, viz.id, !outros[para])); a.viz = outros[para]; a.vizTras = outros[para - 1];
   };
   const solta = ok => {
-    const a = arr; if (!a) return; arr = null; clearTimeout(a.t); clearInterval(a.roda); if (!a.on) return; semClique = performance.now(); f.classList.remove('arrasta'); if (!ok) poeOrdem(a.antes); const mudou = ok && a.para !== a.de; if (!mudou) { pilha.pop(); $('desfaz').disabled = !pilha.length; } ativa(a.id);
+    const a = arr; if (!a) return; arr = null; clearTimeout(a.t); clearInterval(a.roda); if (!a.on) return; semClique = performance.now(); f.classList.remove('arrasta'); if (!ok) poeOrdem(a.antes); const mudou = ok && a.para !== a.de; if (!mudou) { pilha.pop(); podeDesfazer(pilha.length); } ativa(a.id);
     if (mudou) aviso(nomeDe(a.id) + (a.viz ? ' na frente de ' + nomeDe(a.viz.id) : ' atrás de ' + nomeDe(a.vizTras.id)) + '.', 2200);
   };
-  f.addEventListener('pointerdown', e => { const b = e.target.closest('[data-c]'); if (!b || e.button || arr || b.dataset.c === '-1' || f.querySelectorAll('[data-c]').length < 3) return; arr = { id: idDe(b), p: e.pointerId, x: e.clientX, y: e.clientY, x1: e.clientX, toque: e.pointerType !== 'mouse' }; if (arr.toque) arr.t = setTimeout(pegaCamada, 280); });
-  addEventListener('pointermove', e => { const a = arr; if (!a || e.pointerId !== a.p) return; a.x = e.clientX; if (!a.on) { const d = Math.hypot(e.clientX - a.x1, e.clientY - a.y); if (a.toque) { if (d > 10) { clearTimeout(a.t); arr = null; } return; } if (d < 6) return; pegaCamada(); a.x0 = a.x1; } move(); });
+  f.addEventListener('pointerdown', e => { const b = e.target.closest('[data-c]'); if (!b || e.button || arr || b.dataset.c === '-1' || f.querySelectorAll('[data-c]').length < 3) return; arr = { id: idDe(b), p: e.pointerId, x: e.clientY, y: e.clientX, x1: e.clientY, toque: e.pointerType !== 'mouse' }; if (arr.toque) arr.t = setTimeout(pegaCamada, 280); });
+  addEventListener('pointermove', e => { const a = arr; if (!a || e.pointerId !== a.p) return; a.x = e.clientY; if (!a.on) { const d = Math.hypot(e.clientY - a.x1, e.clientX - a.y); if (a.toque) { if (d > 10) { clearTimeout(a.t); arr = null; } return; } if (d < 6) return; pegaCamada(); a.x0 = a.x1; } move(); });
   addEventListener('pointerup', e => { if (arr?.p === e.pointerId) solta(true); }); addEventListener('pointercancel', e => { if (arr?.p === e.pointerId) solta(false); });
   f.addEventListener('touchmove', e => { if (arr?.on) e.preventDefault(); }, { passive: false }); f.addEventListener('contextmenu', e => e.preventDefault());
   f.addEventListener('click', e => { if (performance.now() - semClique < 300) { e.stopPropagation(); e.preventDefault(); } }, true);
   // teclado: Alt com as setas move a camada escolhida
-  f.addEventListener('keydown', e => { const d = e.altKey && { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!d || sel === -1) return; e.preventDefault(); const t = textos(), o = porCima().filter(id => id !== -1 && (!txDe(id) || t.includes(id))), viz = o[o.indexOf(sel) + d]; if (viz === undefined) return; marca(); poeOrdem(leva(porCima(), sel, viz, d > 0)); tudo(); salvar(); f.querySelector('[aria-pressed=true]')?.focus(); });
+  f.addEventListener('keydown', e => { const d = e.altKey && { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (!d || sel === -1) return; e.preventDefault(); const t = textos(), o = porCima().filter(id => id !== -1 && (!txDe(id) || t.includes(id))), viz = o[o.indexOf(sel) + d]; if (viz === undefined) return; marca(); poeOrdem(leva(porCima(), sel, viz, d > 0)); tudo(); salvar(); f.querySelector('[aria-pressed=true]')?.focus(); });
 }
 function muda(k, v) { const e = S.els.find(x => x.id === sel); if (!e) return; marca(); e[k] = v; if (k === 'mi' && v === 2 && !e.fr) e.fr = true; if (k === 'fr' || k === 'mi') faixa(); controlesEl(); salvar(); }
 $('efr').onclick = () => muda('fr', !S.els.find(e => e.id === sel).fr); $('emi').onclick = () => muda('mi', ((elSel().mi || 0) + 1) % (elSel().k === 'foto' ? 2 : 3));
-function tirar() { if (gravando) parar(); const n = nomeDe(sel); marca(); if (sel === -1) { S.fun = 'cor'; ativa(-1); return aviso('A imagem saiu do fundo. Ficou só a cor.', 4000, 'Desfazer', desfaz); } if (!sel) { S.txt = ''; S.fora = []; ativa(null); return aviso('A frase saiu. Para voltar, escreva na aba Texto.', 5000, 'Desfazer', desfaz); } S.els = S.els.filter(e => e.id !== sel); ativa(null); aviso(n + ' saiu do pôster.', 4000, 'Desfazer', desfaz); }
+function tirar() { if (gravando) parar(); const n = nomeDe(sel); marca(); if (sel === -1) { S.fun = 'cor'; ativa(-1); return aviso('A imagem saiu do fundo. Ficou só a cor.', 4000, 'Desfazer', desfaz); } if (!sel) { S.txt = ''; S.fora = []; ativa(null); return aviso('A frase saiu. Para voltar, escreva em Texto.', 5000, 'Desfazer', desfaz); } S.els = S.els.filter(e => e.id !== sel); ativa(null); aviso(n + ' saiu do pôster.', 4000, 'Desfazer', desfaz); }
 $('ex').onclick = tirar;
 function adiciona(k) { marca(); const t = Formas.tipo(k), e = { id: prox++, k, x: t === 'padrao' ? .5 : .66, y: .5, s: t === 'padrao' ? 1 : t === 'forma' ? .85 : .9, r: 0, c: 1, fr: false, mi: 0, m: mv({ atra: 0 }) }; if (gravando) parar(); S.els.push(e); ativa(e.id); dicaOrdem(); }
 // miniaturas: o próprio desenho, no meio do caminho entre fino e grosso
@@ -447,12 +521,11 @@ function sorteia(qual) {
     () => [E('alvo', { x: um([.5, lado]), y: en(.72, .9), s: en(1, 1.6) })], () => [E('feixe')], () => [E('ondas', { s: um([1, 1.5]) })], () => [E('maos', { x: .5, y: .72, s: .8 }), E('moldura')], () => [E('petalas', { x: lado, y: en(.6, .85), s: en(1.1, 1.6) })], () => [E('degrau', { x: .5, y: .5, s: en(1.1, 1.5), r: um([0, 90]) })],
     () => [E('barras', { x: .5, y: .5, s: 1.4, r: um([0, 90]) }), E('folha', { x: um([.3, .7]), y: .5, s: 1.1, mi: 2 })], () => [E('sol', { x: lado, y: en(.6, .85), s: en(.9, 1.4) })], () => [E('xadrez', { s: um([1.4, 2]), mi: 2 })], () => [E('frase', { s: um([1, 1.5]) })], () => [E(um(['disco', 'petalas', 'sol']), { x: um([.35, .65]), y: en(.4, .65), s: en(.8, 1.2), mi: 2 })], () => { const l = um([.22, .78]); return [E('cor', { x: l, y: .5, m: mv({ atra: 0, vel: 60, mov: um(['vivo', 'desliza']), pose: pose(.4, 1, um([0, 0, .5, -.5])) }) }), ...(Math.random() < .6 ? [E(um(['disco', 'alvo', 'petalas']), { x: 1 - l, y: en(.4, .7), s: en(.6, 1) })] : [])]; }];
   // texto e foto que ela pôs não somem no sorteio
-  S.els = [...S.els.filter(e => e.k === 'foto' || e.k === 'texto'), ...(R1[qual] || um(R1))()]; S.x = S.y = S.r = 0; let p; do p = Math.floor(Math.random() * PAL.length); while (p === S.pal); S.pal = p; if (!Mao.ligada && S.fun !== 'foto') S.fun = um(['cor', 'cor', 'cor', 'camera', 'parede']); const m = Math.min(6, palavras().length || 1); S.n = Math.max(1, Math.min(m, um([2, 3, 4, 5, 6]))); S.ali = um([0, 0, 0, 1, 2]); S.lay = um([0, 0, .5, 1]); S.tam = um([70, 85, 100, 100]); if (!S.fmt) S.fmt = 2; if (S.t.mov === 'vivo' && !Mao.ligada) S.t.pose = pose(en(.05, 1), en(.2, 1), Math.random() < .25 ? .8 : 0); geo(); ativa(null);
+  S.els = [...S.els.filter(e => e.k === 'foto' || e.k === 'texto'), ...(R1[qual] || um(R1))()]; S.x = S.y = S.r = 0; let p; do p = Math.floor(Math.random() * PAL.length); while (p === S.pal); S.pal = p; S.cor = null; if (!Mao.ligada && S.fun !== 'foto') S.fun = um(['cor', 'cor', 'cor', 'camera', 'parede']); const m = Math.min(6, palavras().length || 1); S.n = Math.max(1, Math.min(m, um([2, 3, 4, 5, 6]))); S.ali = um([0, 0, 0, 1, 2]); S.lay = um([0, 0, .5, 1]); S.tam = um([70, 85, 100, 100]); if (!S.fmt) S.fmt = 2; if (S.t.mov === 'vivo' && !Mao.ligada) S.t.pose = pose(en(.05, 1), en(.2, 1), Math.random() < .25 ? .8 : 0); geo(); ativa(null);
 }
 $('sorteia').onclick = () => sorteia();
-$('fonte').append(...FONTES.map(f => new Option(f.nome, f.id)));
 async function usarFonte(id) { if (!Letras.tem(id)) aviso('Carregando a fonte'); try { await Letras.abrir(id); if (id === 'climate-crisis') await Letras.abrir('roboto-flex'); } catch (e) { console.error(e); return aviso('Esta fonte não carregou. Confira a internet e escolha de novo.', 6000); } if ($('aviso').textContent.startsWith('Carregando')) aviso(''); }
-$('fonte').onchange = async e => { const id = e.target.value; await usarFonte(id); if (Letras.tem(id)) { marca(); tx().ft = id; tudo(); salvar(); } else $('fonte').value = tx().ft; };
+async function trocaFonte(id) { await usarFonte(id); if (Letras.tem(id)) { marca(); tx().ft = id; tudo(); salvar(); } }
 const abreFontes = () => S.els.forEach(e => e.k === 'texto' && !Letras.tem(e.ft) && Letras.abrir(e.ft).catch(() => {}));
 $('txt').onfocus = $('peq').onfocus = marca;
 $('txt').oninput = e => { const T = tx(), n = palavrasDe(T).length; T.txt = e.target.value; if (palavrasDe(T).length !== n) T.fora = []; tudo(); salvar(); }; $('peq').oninput = e => { S.peq = e.target.value; salvar(); };
@@ -460,6 +533,11 @@ for (const k of ['txt', 'peq']) $(k).onkeydown = e => { if (e.key === 'Enter') e
 for (const k of ['tam', 'suav', 'exag', 'atra', 'vel']) { $(k).onpointerdown = marca; $(k).oninput = e => { (k === 'tam' ? tx() : cam())[k] = +e.target.value; $(k).nextElementSibling.textContent = e.target.value + (k === 'atra' ? ' ms' : '%'); salvar(); }; }
 for (const [i, k, d] of [['es', 's', 100], ['er', 'r', 1]]) { $(i).onpointerdown = marca; $(i).oninput = e => { const el = S.els.find(x => x.id === sel); if (el) { if (k === 's') poeTam(el, +e.target.value / d); else el[k] = +e.target.value; controlesEl(); salvar(); } }; }
 $('tgiro').onpointerdown = marca; $('tgiro').oninput = e => { tx().r = +e.target.value; controlesEl(); salvar(); };
+for (const [k, faz] of [['esc', v => S.esc = v], ['sat', v => S.sat = v], ['zoom', v => S.b.s = v / 100]]) { $(k).onpointerdown = marca; $(k).oninput = e => { faz(+e.target.value); $(k).nextElementSibling.textContent = e.target.value + '%'; salvar(); }; }
+$('gw').oninput = e => poePose({ w: e.target.value / 100 }); $('gp').oninput = e => poePose({ p: e.target.value / 100 }); $('gw').onpointerdown = $('gp').onpointerdown = $('gg').onpointerdown = marca;
+$('gg').oninput = e => { const T = txDe(sel), o = T || elSel(); if (!o || Formas.tipo(o.k) === 'padrao' && !T) return aviso('Esta camada não gira.', 2000); o.r = +e.target.value; controlesEl(); salvar(); };
+document.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => { const k = b.dataset.ir; aberto && !livre && aba === k ? fecha() : abre(k); }); $('fecha').onclick = fecha;
+document.querySelectorAll('#novo [data-n]').forEach(b => b.onclick = () => novaCamada(b.dataset.n));
 $('demo').onclick = () => toca(seq(), true);
 $('tira').onclick = () => { if (Mao.ligada) return; fila = null; acende(''); if (cam().mov !== 'vivo') movePor('vivo'); if (V.um) { alvo.R = [Math.max(.6, alvo.R[0]), alvo.R[1]]; alvo.L = [alvo.R[0] - .42, alvo.R[1]]; V.L = [...alvo.L]; } alvo.r = 0; umaMao(!V.um); };
 // ---------- camadas novas ----------
@@ -479,15 +557,14 @@ async function voltaFotos() {
     const usa = [...(S.fun === 'foto' || Perfil.codigo ? ['base'] : []), ...S.els.map(e => e.foto).filter(Boolean)]; for (const k of await Fotos.chaves()) if (!usa.includes(k)) Fotos.tira(k).catch(() => {});
     for (const k of usa) { if (k === 'base' && S.fun !== 'foto') continue; const b = await Fotos.pega(k); if (!b) continue; const c = await abreFoto(b); k === 'base' ? I.foto = c : I.fotos[k] = c; }
   } catch {}
-  const n = S.els.length; S.els = S.els.filter(e => e.k !== 'foto' || I.fotos[e.foto]); if (S.fun === 'foto' && !I.foto) S.fun = 'cor'; if (n !== S.els.length) aviso('Uma foto não voltou. Ponha de novo pelo +.', 5000); if (sel && sel !== -1 && !elSel()) ativa(null); else tudo();
+  const n = S.els.length; S.els = S.els.filter(e => e.k !== 'foto' || I.fotos[e.foto]); if (S.fun === 'foto' && !I.foto) S.fun = 'cor'; if (n !== S.els.length) aviso('Uma foto não voltou. Ponha de novo em Camadas.', 5000); if (sel && sel !== -1 && !elSel()) ativa(null); else tudo();
 }
 // fundos novos entram logo acima do fundo, embaixo de todo o resto
 function entra(o) { const e = { id: prox++, x: .5, y: .5, s: 1, r: 0, c: 1, fr: false, mi: 0, ...o }; marca(); if (gravando) parar(); if (Formas.tipo(e.k) === 'bloco') { const i = S.els.findIndex(x => Formas.tipo(x.k) !== 'bloco'); S.els.splice(i < 0 ? S.els.length : i, 0, e); } else S.els.push(e); ativa(e.id); if (e.k !== 'foto') dicaOrdem(); }
 let dica = false; try { dica = !!localStorage.getItem('braca-ordem'); } catch {}
 function dicaOrdem() { if (dica) return; dica = true; try { localStorage.setItem('braca-ordem', '1'); } catch {} aviso(matchMedia('(pointer:coarse)').matches ? 'Segure o nome de uma camada e arraste para mudar a ordem.' : 'Arraste o nome de uma camada para mudar a ordem.', 5000); }
 function novaCamada(k) {
-  abreNovo(false);
-  if (k === 'forma') { aba = 'elementos'; tudo(); $('lib').firstElementChild.focus({ preventScroll: true }); return aviso('Escolha um desenho em Elementos.', 3000); }
+  if (k === 'forma') { abre('elementos'); $('lib').firstElementChild.focus({ preventScroll: true }); return aviso('Escolha um desenho.', 3000); }
   if (k === 'foto') { destino = 'camada'; return $('foto').click(); }
   if (k === 'cor') { const n = S.els.filter(e => e.k === 'cor').length; return entra({ k: 'cor', x: n % 2 ? .78 : .22, c: n % 2 ? 0 : 1, m: mv({ atra: 0, pose: pose(.4, 1) }) }); }
   if (!palavras().length) { marca(); S.txt = 'outra frase'; ativa(null); }
@@ -496,48 +573,54 @@ function novaCamada(k) {
     for (const tam of [34, 26, 18]) for (const [lay, ali] of quer) { Object.assign(e, { tam, lay, ali }); texto([], e, 'teste', R.w, R.h, PAD, 28, molas, cores(), 0); const n = linhas.teste?.ln || []; let em = 0; for (const p of n) for (const q of ja) em += Math.max(0, Math.min(p[2], q[2]) - Math.max(p[0], q[0])) * Math.max(0, Math.min(p[3], q[3]) - Math.max(p[1], q[1])); const custo = em + (34 - tam) * 12; if (custo < bom[0]) bom = [custo, tam, lay, ali]; }
     delete linhas.teste; Object.assign(e, { tam: bom[1], lay: bom[2], ali: bom[3] }); entra(e);
   }
-  aba = 'texto'; tudo(); $('txt').focus({ preventScroll: true }); $('txt').select();
+  abre('texto'); $('txt').focus({ preventScroll: true }); $('txt').select();
 }
-function abreNovo(v) { const n = $('novo'), b = $('mais').getBoundingClientRect(); n.hidden = !v; $('mais').setAttribute('aria-expanded', v); if (v) { n.style.left = Math.max(16, Math.min(b.left, innerWidth - 232)) + 'px'; n.style.bottom = innerHeight - b.top + 4 + 'px'; } }
-$('mais').onclick = () => abreNovo($('novo').hidden); $('ntx').onclick = () => novaCamada('texto'); for (const b of $('novo').children) b.onclick = () => novaCamada(b.dataset.n);
-function esconder(v) { escondido = v; $('painel').hidden = v; $('esconde').textContent = v ? 'Mostrar' : 'Esconder'; $('esconde').setAttribute('aria-expanded', !v); geo(); }
-$('esconde').onclick = () => esconder(!escondido); $('desfaz').onclick = desfaz;
+function esconder(v) { livre = v; mostra(); }
+$('esconde').onclick = () => esconder(!livre); $('desfaz').onclick = $('mini').onclick = desfaz;
 
 // ---------- exportar ----------
 
-function abreSai(v) { const D = ciclo(); $('sai').hidden = !v; $('exporta').setAttribute('aria-expanded', v); $('xnota').textContent = !D ? 'O vídeo precisa de movimento: grave um gesto ou escolha uma animação em pelo menos uma camada.' : 'Vídeo de ' + (Math.max(1, Math.ceil(4500 / D)) * D / 1000).toFixed(1).replace('.', ',') + ' s, em ' + FMT[S.fmt][0] + ', com o movimento de todas as camadas.'; $('xvideo').disabled = !D || exportando; }
-$('exporta').onclick = () => abreSai($('sai').hidden); addEventListener('pointerdown', e => { if (!$('sai').hidden && !e.target.closest('#sai,#exporta')) abreSai(false); if (!$('novo').hidden && !e.target.closest('#novo,#mais')) abreNovo(false); });
+let saida = 0; const px = $('previa'), pctx = px.getContext('2d', { alpha: false }), SAI = [['Vídeo do loop', 'MP4', 'Baixar vídeo'], ['Imagem', 'PNG', 'Baixar imagem'], ['Vetor', 'SVG', 'Baixar vetor']];
+function abreSai(v) { if (exportando) return; $('sai').hidden = !v; if (v) { if (!ciclo() && !saida) saida = 1; poeSai(); $('volta').focus({ preventScroll: true }); } else $('exporta').focus({ preventScroll: true }); }
+function poeSai(rot) {
+  const D = ciclo(), dur = D ? Math.max(1, Math.ceil(4500 / D)) * D / 1000 : 0, [X, Y] = saida ? S.fmt === 5 ? [2480, 3508] : tam(2160) : tam(1080);
+  $('xd').textContent = dur ? dur.toFixed(1).replace('.', ',') + ' s' : 'parado'; $('xf').textContent = FMT[S.fmt][0]; $('xp').textContent = saida === 2 ? 'livre' : X + ' × ' + Y; $('xqual').textContent = 'Largura de ' + nomeDe(sel);
+  $('saidas').replaceChildren(...SAI.map(([n, t], i) => { const b = document.createElement('button'), q = document.createElement('small'); b.className = 'o'; q.textContent = t; b.append(n, q); b.setAttribute('aria-pressed', saida === i); b.disabled = exportando || !i && !D; b.onclick = () => { saida = i; poeSai(); $('saidas').children[i].focus({ preventScroll: true }); }; return b; }));
+  $('xnota').textContent = !D ? 'Para sair em vídeo, grave um gesto ou escolha uma animação em pelo menos uma camada.' : ''; $('baixa').textContent = rot || SAI[saida][2]; $('baixa').disabled = exportando; $('volta').disabled = exportando;
+}
+function medePrevia() { const q = $('cx'), z = R.w / R.h, w = Math.min(q.clientWidth, q.clientHeight * z), k = Math.min(2, devicePixelRatio || 1), X = Math.max(2, Math.round(w * k)), Y = Math.max(2, Math.round(w / z * k)); if (px.width !== X || px.height !== Y) { px.width = X; px.height = Y; px.style.width = w + 'px'; px.style.height = w / z + 'px'; } }
+function previa() { medePrevia(); compor(pctx, px.width, molas); }
+$('exporta').onclick = () => { if (gravando) parar(); abreSai(true); }; $('volta').onclick = () => abreSai(false); $('baixa').onclick = () => [filmar, sairPng, sairSvg][saida]();
 const par = v => Math.round(v / 2) * 2, arq = () => 'braca-' + (palavras().slice(0, 4).join('-').toLowerCase().normalize('NFD').replace(/[^a-z0-9-]/g, '') || 'poster');
 const tam = (lado = 1080) => { const z = R.w / R.h; return z > 1 ? [par(lado * Math.min(z, 16 / 9 + .6)), par(lado * Math.min(z, 16 / 9 + .6) / z)] : [par(lado), par(lado / z)]; };
 // SVG vai como texto, o resto já vem em Blob
 async function guardar(filename, data) { const b = data instanceof Blob ? data : new Blob([data], { type: 'image/svg+xml' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); aviso('Salvo nos seus downloads.', 2500); }
 function compor(c, X, molas2) { const k = X / R.w; fundo(c, R.w, R.h, k, 0, 0, molas2); pintaCena(c, cena(R.w, R.h, PAD, molas2, PenaTela), k, 0, 0); }
-$('xpng').onclick = async () => { abreSai(false); const [X, Y] = S.fmt === 5 ? [2480, 3508] : tam(2160), c = document.createElement('canvas'); c.width = X; c.height = Y; compor(c.getContext('2d', { alpha: false }), X, molas); const b = await new Promise(r => c.toBlob(r, 'image/png')); b ? guardar(arq() + '.png', b) : aviso('A imagem não saiu. Tente um formato menor.', 5000); };
+async function sairPng() { const [X, Y] = S.fmt === 5 ? [2480, 3508] : tam(2160), c = document.createElement('canvas'); c.width = X; c.height = Y; compor(c.getContext('2d', { alpha: false }), X, molas); const b = await new Promise(r => c.toBlob(r, 'image/png')); b ? guardar(arq() + '.png', b) : aviso('A imagem não saiu. Tente um formato menor.', 5000); }
 function svg() {
-  const n = v => +v.toFixed(5), X = R.w, Y = R.h; let f = `<rect width="${n(X)}" height="${n(Y)}" fill="${PAL[S.pal][0]}"/>${veu(molas) ? `<rect width="${n(X)}" height="${n(Y)}" fill="${veu(molas)}"/>` : ''}`;
+  const n = v => +v.toFixed(5), X = R.w, Y = R.h; let f = `<rect width="${n(X)}" height="${n(Y)}" fill="${pal()[0]}"/>${veu(molas) ? `<rect width="${n(X)}" height="${n(Y)}" fill="${veu(molas)}"/>` : ''}`;
   if (S.fun !== 'cor') { const c = document.createElement('canvas'), k = Math.min(3, 1600 / X); c.width = X * k; c.height = Y * k; fundo(c.getContext('2d', { alpha: false }), X, Y, k, 0, 0, molas); f = `<image width="${n(X)}" height="${n(Y)}" href="${c.toDataURL('image/jpeg', .9)}"/>`; }
   let id = 0, defs = ''; const ret = (Xr, h) => { defs += `<clipPath id="r${++id}"><rect width="${n(Xr)}" height="${n(h)}"/></clipPath>`; return `url(#r${id})`; }, traco = (o, cor) => `<path${cor ? ` fill="${o.cor}"` : ''}${o.par ? ` ${cor ? 'fill' : 'clip'}-rule="evenodd"` : ''}${cor && o.mi ? ' style="mix-blend-mode:' + MISTURA[o.mi] + '"' : ''} transform="matrix(${o.m.map(n).join(' ')})" d="${o.d}"/>`;
   const faixas = {}, um = o => { let s; if (o.foto) { defs += `<clipPath id="i${++id}">${traco(o)}</clipPath>`; s = `<g clip-path="url(#i${id})"${o.mi ? ` style="mix-blend-mode:${MISTURA[o.mi]}"` : ''}><image transform="matrix(${o.m2.map(n).join(' ')})" x="${n(o.box[0])}" y="${n(o.box[1])}" width="${n(o.box[2])}" height="${n(o.box[3])}" preserveAspectRatio="none" href="${o.foto.toDataURL(o.foto.tipo, .88)}"/></g>`; } else if (o.inv) { defs += `<clipPath id="i${++id}">${o.inv.map(q => traco(q)).join('')}</clipPath>`; s = `<g clip-path="url(#i${id})"><rect width="${n(X)}" height="${n(Y)}" fill="${o.cor}"/>${o.dentro.map(um).join('')}</g>`; } else s = traco(o, 1); return o.corta ? `<g clip-path="${faixas[o.corta] ||= ret(o.X, o.corta)}">${s}</g>` : s; };
   const corpo = cena(X, Y, PAD, molas, PenaSvg).map(um).join(''); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n(X)} ${n(Y)}"><defs>${defs}</defs>${f}${corpo}</svg>`;
 }
-$('xsvg').onclick = () => { abreSai(false); guardar(arq() + '.svg', svg()); };
+function sairSvg() { guardar(arq() + '.svg', svg()); }
 async function filmar() {
-  abreSai(false); const D = ciclo(); if (!D) return; const T = D * Math.max(1, Math.ceil(4500 / D)), [X, Y] = tam(1080), c = document.createElement('canvas'); c.width = X; c.height = Y; const x = c.getContext('2d', { alpha: false });
+  const D = ciclo(); if (!D) return; const T = D * Math.max(1, Math.ceil(4500 / D)), [X, Y] = tam(1080), c = document.createElement('canvas'); c.width = X; c.height = Y; const x = c.getContext('2d', { alpha: false });
   const tipo = ['video/mp4;codecs=avc1.640028', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(m => window.MediaRecorder?.isTypeSupported(m)); if (!tipo || !c.captureStream) return aviso('Este navegador não grava vídeo. Tente no Chrome ou no Safari.', 6000);
-  exportando = true;
+  exportando = true; poeSai('Gravando, 0%'); medePrevia();
   try {
     const dono = donoFilme(), z0 = dono ? (dono.take.f || 0) / vezes(dono, D) : 0, em = t => resto(z0 + t / D), ms = new Molas(); for (let t = -Math.max(2 * D, 2500); t < 0; t += 16) ms.passo(.016, em(t), D, true); if (dono) { filme.u = 0; filme.currentTime = 0; await filme.play().catch(() => {}); }
     ms.passo(0, em(0), D, true); compor(x, X, ms); const rec = new MediaRecorder(c.captureStream(60), { mimeType: tipo, videoBitsPerSecond: 14e6 }), partes = []; rec.ondataavailable = e => e.data.size && partes.push(e.data); const fim = new Promise((ok, no) => { rec.onstop = ok; rec.onerror = no; }); rec.start(); const i = performance.now(); let a = 0;
-    await new Promise(ok => { const q = () => { const t = performance.now() - i; if (t >= T) return ok(); rodaFilme(em(t), D); ms.passo((t - a) / 1000, em(t), D, true); a = t; compor(x, X, ms); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(c, R.x * DPR, R.y * DPR, R.w * DPR, R.h * DPR); aviso('Gravando o vídeo, ' + Math.round(t / T * 100) + '%'); requestAnimationFrame(q); }; q(); });
+    await new Promise(ok => { const q = () => { const t = performance.now() - i; if (t >= T) return ok(); rodaFilme(em(t), D); ms.passo((t - a) / 1000, em(t), D, true); a = t; compor(x, X, ms); pctx.setTransform(1, 0, 0, 1, 0, 0); pctx.drawImage(c, 0, 0, px.width, px.height); $('baixa').textContent = 'Gravando, ' + Math.round(t / T * 100) + '%'; requestAnimationFrame(q); }; q(); });
     rec.stop(); await fim; exportando = false; await guardar(arq() + (tipo.includes('mp4') ? '.mp4' : '.webm'), new Blob(partes, { type: tipo }));
   } catch (e) { console.error(e); aviso('O vídeo não saiu. Tente de novo.', 5000); }
-  exportando = false; ant = 0;
+  exportando = false; ant = 0; if (!$('sai').hidden) poeSai();
 }
-$('xvideo').onclick = filmar;
 
 // ---------- começo ----------
 $('cod').innerHTML = Perfil.botao('cod'); { const a = Perfil.aviso; if (a) setTimeout(() => aviso(a, 6000), 600); }
-umaMao(false); $('p1').style.color = '#E4E7E8'; $('p2').style.color = '#8F979A'; tudo(); geo(); camUi(); requestAnimationFrame(quadro); abreFontes(); voltaFotos();
-usarFonte(S.ft).then(() => { let q = ['0']; try { q = (sessionStorage.getItem('braca-cam') || '0').split('|'); } catch {} if (+q[0] && Date.now() - q[0] < 40000) { if (+q[1]) ativa(+q[1]); return ligarCam(true); } if (S.t.mov === 'vivo') { if (calmo) { alvo.L = [.25, .66]; alvo.R = [.75, .34]; } else toca(['diagonal', 'neutro', ...SEQ], true); } });
+umaMao(false); monta(); camUi(); requestAnimationFrame(quadro); abreFontes(); voltaFotos();
+usarFonte(S.ft).then(() => { tudo(); let q = ['0']; try { q = (sessionStorage.getItem('braca-cam') || '0').split('|'); } catch {} if (+q[0] && Date.now() - q[0] < 40000) { if (+q[1]) ativa(+q[1]); return ligarCam(true); } if (S.t.mov === 'vivo') { if (calmo) { alvo.L = [.25, .66]; alvo.R = [.75, .34]; } else toca(['diagonal', 'neutro', ...SEQ], true); } });
 if (location.hostname === 'localhost') window.__b = { S, V, alvo, Mao, svg, filmar, aoVer, molas, sorteia, adiciona, por, geo, movePor, ativa, cam, ciclo, I, novaCamada, entra, linhasDe: () => linhas, vid: video, get FI() { return FI; }, get R() { return R; }, get sel() { return sel; } };
 }
