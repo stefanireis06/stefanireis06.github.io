@@ -59,6 +59,7 @@ function pasta(f) {
 let pausa = false;
 function videosDaGrade() {
   const on = st.tela === 'home' && !pausa && !calm() && !document.hidden;
+  const c = $('#cabeca'), gira = c.dataset[on ? 'anim' : 'still']; if (c.getAttribute('src') !== gira) c.src = gira;
   $$('.tile video').forEach(v => { if (on && !v.closest('.tile').disabled) { if (!v.src) { v.src = v.dataset.src; v.onplaying = () => v.classList.add('on'); } v.play().catch(() => {}); } else v.pause(); });
 }
 document.addEventListener('visibilitychange', videosDaGrade);
