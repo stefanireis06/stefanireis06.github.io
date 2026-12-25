@@ -5,8 +5,10 @@
    radius: 4 12 16 24 32, pill buttons
    space: 4 8 12 16 24 32 40 48 64
    motion: spring only on what you drag (90/17), ease-out 180 to 460 ms elsewhere */
-:root{color-scheme:dark;--bg:#0D1212;--fg:#E9F0EA;--mut:#A3B0AA;--line:rgba(255,255,255,.16);--ease:cubic-bezier(.22,1,.36,1);--gap:16px;--r:16px;--t:min(calc((100vw - 192px)/8),calc((100vh - 120px)/5));--sb:env(safe-area-inset-bottom,0px)}
-@supports(height:100dvh){:root{--t:min(calc((100vw - 192px)/8),calc((100dvh - 120px)/5))}}
+:root{color-scheme:dark;--bg:#0D1212;--fg:#E9F0EA;--mut:#A3B0AA;--line:rgba(255,255,255,.16);--ease:cubic-bezier(.22,1,.36,1);--gap:16px;--r:16px;--n:8;--vh:100vh;--cw:calc((100vw - 48px - (var(--n) - 1)*var(--gap))/var(--n));--rh:max(88px,min(calc((var(--vh) - 48px - 4*var(--gap))/5),calc(var(--cw)*1.25)));--sb:env(safe-area-inset-bottom,0px)}
+@supports(height:100dvh){:root{--vh:100dvh}}
+/* wide windows: ten columns, so the grid always reaches both edges */
+@media(min-width:900px) and (min-aspect-ratio:16/9){:root{--n:10}}
 *{box-sizing:border-box}
 html{background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--fg);font:400 16px/1.4 'Bricolage Grotesque',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
@@ -26,13 +28,14 @@ img,video,canvas{display:block}
 .red:active,.pill:active{transform:scale(.97)}
 
 /* home */
-#home{display:grid;justify-content:center;align-content:start;padding:24px 40px}
+#home{display:grid;justify-content:center;align-content:start;padding:24px}
 #home>.luz{position:fixed}
-.grade{position:relative;display:grid;grid-template-columns:repeat(8,var(--t));grid-template-rows:repeat(5,var(--t));gap:var(--gap)}
+.grade{position:relative;display:grid;grid-template-columns:repeat(var(--n),var(--cw));grid-template-rows:repeat(5,var(--rh));gap:var(--gap)}
 .nome{grid-column:1/span 2;grid-row:1}.nome h1{font-size:40px;line-height:1;font-weight:600;letter-spacing:-.03em}.nome p{margin-top:8px;line-height:1.35;color:var(--mut)}
-.vaga,.tile{grid-column:var(--c)/span var(--w,var(--s,1));grid-row:var(--l)/span var(--s,1);border-radius:var(--r);background:rgba(255,255,255,.055)}
-.vaga.b{display:grid;place-items:center;border:0;padding:0;color:var(--mut);cursor:pointer}
-.vaga.b:hover{color:#fff;background:rgba(255,255,255,.1)}
+.tile{grid-column:var(--c)/span var(--w);grid-row:var(--l)/span var(--h);border-radius:var(--r);background:rgba(255,255,255,.055)}
+@media(min-width:900px) and (min-aspect-ratio:16/9){.tile{grid-column:var(--cx)/span var(--wx);grid-row:var(--lx)/span var(--hx)}}
+.b{grid-column:2;grid-row:1;align-self:end;justify-self:end;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:999px;padding:0;background:none;color:var(--mut);cursor:pointer}
+.b:hover{color:#fff;background:rgba(255,255,255,.1)}
 .tile{position:relative;min-width:0;min-height:0;padding:0;border:0;cursor:pointer;overflow:hidden;text-align:left}
 .tile img,.tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;transition:opacity .3s}
 .tile video{opacity:0}.tile video.on{opacity:1}
@@ -41,7 +44,7 @@ img,video,canvas{display:block}
 .tile:focus-visible span{opacity:1;transform:none}
 .tile:disabled{cursor:default}.tile:disabled img,.tile:disabled video{opacity:0!important}
 .tile:active img,.tile:active video{filter:brightness(.92)}
-.dock{position:fixed;z-index:2;left:50%;bottom:calc(24px + var(--sb));transform:translateX(-50%);display:flex;align-items:center;gap:16px;padding:12px 16px;border-radius:24px}
+.dock{position:fixed;z-index:2;left:50%;bottom:calc(24px + max(0px,(var(--rh) - 106px)/2) + var(--sb));transform:translateX(-50%);display:flex;align-items:center;gap:16px;padding:12px 16px;border-radius:24px}
 .pasta{position:relative;width:96px;height:80px;padding:0;border:0;background:none;cursor:pointer;flex:none;font-size:14px;transition:transform .18s var(--ease)}
 @media(hover:hover){.pasta:hover{transform:translateY(-3px)}.pasta:hover img{translate:0 -4px}}
 .pasta svg{position:absolute;left:0;top:0;width:100%;height:100%}
@@ -101,12 +104,12 @@ img,video,canvas{display:block}
 #fechaA{position:fixed;z-index:2;right:40px;top:16px}
 
 @media(max-width:899px){
-:root{--gap:8px;--r:12px;--t:min(calc((100vw - 56px)/4),150px)}
+:root{--gap:8px;--r:12px;--n:4;--cw:min(calc((100vw - 56px)/4),150px);--rh:var(--cw)}
 #home{padding:16px 16px calc(116px + var(--sb))}
-.grade{grid-template-columns:repeat(4,var(--t));grid-template-rows:repeat(10,var(--t))}
+.grade{grid-template-rows:repeat(9,var(--rh))}
 .nome{grid-column:1/span 3}.nome h1{font-size:24px}.nome p{font-size:14px}
-.vaga,.tile{grid-column:var(--cm)/span var(--w,var(--sm,1));grid-row:var(--lm)/span var(--sm,1)}.vaga{display:none}
-.vaga.b{display:grid;grid-column:3;grid-row:1;width:44px;height:44px;justify-self:end;background:none}
+.tile{grid-column:var(--cm)/span var(--wm);grid-row:var(--lm)/span var(--hm)}
+.b{grid-column:3;align-self:start}
 .tile span{display:none}
 .luz i{filter:blur(60px);scale:.6}
 .dock{gap:8px;padding:8px 12px;bottom:calc(12px + var(--sb))}.pasta{width:66px;height:60px;font-size:14px}.pasta b em{display:none}.pasta b{border-radius:12px}.lk{padding:0}
@@ -124,6 +127,8 @@ img,video,canvas{display:block}
 #fimA{display:block;align-self:center;min-height:44px;padding:0 24px;border:1px solid rgba(255,255,255,.3);border-radius:999px;background:none;cursor:pointer}
 }
 @media(min-width:900px){#ac{display:block}}
-@media(min-width:900px) and (max-height:760px){:root{--t:max(84px,min(calc((100vw - 192px)/8),calc((100vh - 220px)/5)))}#home{padding-bottom:132px}.nome h1{font-size:24px}.nome p{margin-top:4px;font-size:14px}}
+@media(min-width:900px) and (max-height:760px),(min-width:900px) and (max-width:1199px){.dock{gap:12px;padding:8px 16px;bottom:calc(24px + max(0px,(var(--rh) - 98px)/2))}.pasta{width:84px}}
+@media(min-width:900px) and (max-width:1199px){.nome h1{font-size:24px}.nome p{margin-top:4px;font-size:14px}}
 @media(max-width:379px){.pasta{width:60px}.dock{gap:6px;padding:8px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation:none!important}}
+@media(min-width:1600px){.nome h1{font-size:56px}}
